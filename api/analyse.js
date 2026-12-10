@@ -1,14 +1,14 @@
-// PASS-IA — fonction serveur d'analyse de CV avec Mistral AI (Netlify Functions)
-// La clé API reste côté serveur : définissez la variable d'environnement MISTRAL_API_KEY dans Netlify.
+// PASS-IA — fonction serveur d'analyse de CV avec Mistral AI (Vercel Functions)
+// La clé API reste côté serveur : définissez la variable d'environnement MISTRAL_API_KEY dans Vercel (Settings > Environment Variables).
 const ALLOWED_MODELS = ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'];
 const MAX_TOKENS = { low: 1800, medium: 2500, high: 4000 };
 
-export default async (req) => {
-  if (req.method !== 'POST') return Response.json({ error: 'Méthode non autorisée' }, { status: 405 });
+export async function POST(req) {
 
   // N'accepte que les appels venant du site lui-même
   const origin = req.headers.get('origin');
-  if (origin && new URL(origin).host !== new URL(req.url).host) {
+  const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || new URL(req.url).host;
+  if (origin && new URL(origin).host !== host) {
     return Response.json({ error: 'Origine non autorisée' }, { status: 403 });
   }
 
@@ -52,6 +52,10 @@ export default async (req) => {
     model: data.model,
     usage: data.usage
   });
-};
+}
 
-export const config = { path: '/api/analyse' };
+export function GET() {
+  return Response.json({ error: 'Méthode non autorisée' }, { status: 405 });
+}
+
+export const maxDuration = 60;

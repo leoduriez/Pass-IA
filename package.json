@@ -1,0 +1,6 @@
+{
+  "name": "pass-ia",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

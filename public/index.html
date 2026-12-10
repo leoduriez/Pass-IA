@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PASS-IA</title>
 <meta name="claude:search" content="Prototype web interactif de PASS-IA, une plateforme qui met en relation des profils juniors de la tech et des entreprises grâce à un matching par compétences. On y navigue comme sur un vrai site : diagnostic de CV, offres filtrables avec score de compatibilité expliqué, candidature, formations, et espace recruteur pour publier une offre et consulter des candidats. Interface SaaS claire en bleu marine, rouge vif et violet, typographie Manrope, proche d'un job board ou d'un outil RH.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FAF9FF"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PASS-IA">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#FAF9FF"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PASS-IA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -106,7 +106,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.5}.errm{color:var(--i
 .crumb{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;color:var(--mut)}.crumb button{border:0;background:none;color:var(--vioT);font-weight:500;cursor:pointer;padding:0}
 .item{display:flex;gap:16px;align-items:center;padding:16px;border-radius:12px;background:var(--sub);border:0;width:100%;text-align:left;cursor:pointer;color:inherit}.item:hover{outline:1px solid var(--vio)}
 .offer{display:flex;gap:24px;align-items:center;cursor:pointer;transition:border-color .15s,transform .15s}.offer:hover{border-color:var(--vio);transform:translateY(-1px)}.offer.sel{border:2px solid var(--ink);box-shadow:7px 7px 0 var(--vio)}
-@media(max-width:640px){.offer{flex-wrap:wrap}.offer .rg{flex-direction:row!important}}
+
 .meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:14px}.meta span{display:inline-flex;gap:8px;align-items:center}
 .dz{border:2px dashed var(--vio);background:var(--vs);border-radius:22px;padding:32px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:background .15s}.dz.over{background:#EBE7FF}
 .stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stepper .d{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--bd);color:var(--mut)}
@@ -129,6 +129,90 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.5}.errm{color:var(--i
 @media(max-width:860px){.demo{bottom:84px;right:10px}}
 @keyframes fd{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes spin{to{transform:rotate(360deg)}}
 .spin{animation:spin 1s linear infinite}
+
+/* Responsive polish */
+.btn,.chip{flex-shrink:0}.btn{text-align:center;line-height:1.25}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:12px;align-items:center}.filters select{width:100%!important}
+.kpis .tile{flex:1 1 120px}
+@media(max-width:1180px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .srch{grid-column:1/-1}}
+@media(max-width:1180px){.tbl thead{display:none}.tbl,.tbl tbody{display:block}.tbl tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;padding:16px 24px;border-top:1px solid var(--bd)}.tbl td{padding:0;border:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.tbl td::before{content:attr(data-l);font-size:12px;font-weight:700;color:var(--mut)}.tbl td:first-child{grid-column:1/-1}.tbl tr.click:hover td{background:none}.tbl tr.click:hover{background:var(--sub)}}
+@media(max-width:860px){.top .av{display:none}.top>.row{width:100%}.top>.row:empty{display:none}.dlab{display:none}.demo>button{width:44px;padding:0}.main{gap:16px}}
+@media(max-width:700px){.stepper{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.stepper hr{display:none}}
+@media(max-width:640px){.offer{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}.offer .orr{grid-column:1/-1;flex-direction:row!important;justify-content:flex-start;align-items:center;gap:12px!important;border-top:1px solid var(--bd);padding-top:16px}.offer .orr .ib{margin-left:auto}.ago::before{content:none}
+ .card{padding:20px}.who button{padding:20px}}
+@media(max-width:600px){.top>.row .btn{flex:1 1 auto}.top>.row .bp{margin-right:7px}
+ .acts{width:100%;flex-direction:column;align-items:stretch!important}.acts .btn{width:100%}.acts .bp{width:calc(100% - 7px)}.acts .bi{width:calc(100% - 5px)}
+ .kpis{width:100%;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.kpis .tile{width:auto!important;padding:12px!important}
+ .pv{min-height:0;display:flex;flex-direction:column;gap:24px}.pv .card{position:static;width:auto!important}.pv .c1{margin-right:10px}.pv .c2{margin:0 7px 0 24px}
+ .filters{grid-template-columns:1fr}.tbl tr{padding:16px 20px}.empty{padding:32px 16px}}
+@media(max-width:520px){.seg.s4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.who button .tile{width:40px!important;height:40px!important}}
+.ago::before{content:"· "}
+@media(max-width:640px){.ago{flex-basis:100%;margin-top:-8px}.ago::before{content:none}}
+@media(max-width:860px){.demo>button{width:40px;height:40px;min-height:40px;opacity:.9}.demo{bottom:80px;right:8px}}
+
+/* Menu burger mobile (remplace la barre d'onglets) */
+.mnav,.mn-bg{display:none}
+@media(max-width:860px){
+.main{padding-top:0!important;padding-bottom:48px!important}
+.mtop{position:sticky;top:0;z-index:35;margin:0 calc(-1 * clamp(16px,3vw,48px));padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+.mt-inst,.mt-burger{width:44px;height:44px}
+.mt-burger{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mnav:not([hidden]){display:flex;flex-direction:column;gap:16px;position:fixed;top:69px;left:0;right:0;z-index:34;max-height:calc(100dvh - 69px);overflow:auto;background:var(--card);border-bottom:1px solid var(--bd);box-shadow:0 16px 32px rgba(11,23,64,.12);padding:16px 16px 24px}
+.mn-bg:not([hidden]){display:block;position:fixed;inset:0;z-index:33;background:rgba(11,23,64,.32)}
+.mn-who{gap:12px;padding:4px 4px 16px;border-bottom:1px solid var(--bd)}
+.mn-list{display:flex;flex-direction:column;gap:4px}
+.mn-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:600;text-align:left;cursor:pointer}
+.mn-list button:hover{background:var(--sub)}
+.mn-list button.on{background:var(--navy);color:#fff}
+.mn-prog{gap:8px;background:var(--sub);border-radius:12px;padding:16px}
+.mn-foot{border-top:1px solid var(--bd);padding-top:12px}
+.mn-foot button:last-child{color:var(--red)}
+body.mn-open{overflow:hidden}
+.demo{bottom:16px!important}
+}
+
+/* Bouton favoris Google */
+.btn.fav{background:#fff;color:var(--navy);border:1px solid var(--bd);min-height:44px;padding:10px 16px;gap:8px;text-decoration:none;font-weight:800;font-size:13px}
+.btn.fav .i{color:var(--vio)}
+.btn.fav:hover{border-color:var(--vio);background:var(--sub)}
+.nav a.navlink{display:flex;align-items:center;gap:12px;min-height:44px;padding:12px;border-radius:12px;color:var(--mut);font-weight:700;text-decoration:none}.nav a.navlink:hover{background:var(--sub);color:var(--ink)}.side.ent .nav a.navlink{color:#EBE7FF}.side.ent .nav a.navlink:hover{background:var(--navy2);color:#fff}
+.mn-list a{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}
+.mn-list a:hover{background:var(--sub)}
+@media(max-width:600px){.btn.fav{width:100%;justify-content:center}}
+
+/* Encart favoris Google (accueil) */
+.favcta{display:flex;align-items:center;gap:16px;padding:16px 16px 16px 20px;border-radius:22px;background:var(--sub);border:2px solid var(--vio);box-shadow:5px 5px 0 var(--vio);max-width:640px}
+.favcta b{font-size:17px;font-weight:800;color:var(--navy);letter-spacing:-.01em}
+.favcta .sm{color:var(--navy);opacity:.8}
+.fav-ic{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--vio);color:#fff}
+.fav-ic .i{fill:#fff}
+.btn.favbig{flex:none;background:var(--navy);color:#fff;border:0;min-height:52px;padding:12px 20px;gap:8px;font-weight:800;font-size:13px;text-decoration:none;border-radius:14px}
+.btn.favbig .i{fill:#FFB000;stroke:#FFB000}
+.btn.favbig:hover{background:var(--vio)}
+@media(max-width:1180px){.favcta{flex-wrap:wrap}.btn.favbig{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:no-preference){.fav-ic{animation:favpulse 2.4s ease-in-out 3}@keyframes favpulse{50%{transform:scale(1.08) rotate(-6deg)}}}
+.navfav{text-decoration:none;margin-left:auto}.navfav .i{fill:#FFB000;stroke:#FFB000}.navfav+.inst{margin-left:0!important}.pub-nav .nl{flex:none}.pub-nav .nl button{white-space:nowrap}@media(max-width:1500px){.pub-nav .nl{gap:0}.pub-nav .nl button{padding:12px 8px}.pub-nav .in-w{gap:12px}}@media(max-width:1320px){.pub-nav .act .btn{padding-left:16px;padding-right:16px}}@media(max-width:1260px){.pub-nav .nl button{padding:12px 6px;font-size:14px}.pub-nav .in-w{gap:8px}}@media(max-width:380px){.pub-nav .in-w{padding-left:12px;padding-right:12px;gap:4px}}.pub-nav .in-w{gap:16px}@media(max-width:1400px){.pub-nav .inst .inst-l{display:none}.pub-nav .inst{width:44px;padding:0;justify-content:center}}@media(max-width:1400px){.navfav .inst-l{display:none}.navfav{padding:0;width:44px;justify-content:center}}@media(max-width:420px){.pub-nav .in-w{gap:8px}.navfav,.pub-nav .inst{width:44px;min-height:44px;padding:0;justify-content:center}.pub-nav .burger{padding:0 4px}}@media(max-width:1180px){.navfav{margin-left:auto}}
+@media(max-width:420px){.pv .row{flex-wrap:wrap}.pv .chip{white-space:normal}}
+
+/* Bouton favoris Google (accueil uniquement) */
+.gfav{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin-bottom:-4px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;background:#fff;border:1px solid var(--bd);box-shadow:4px 4px 0 var(--vio);color:var(--navy);font-size:13px;font-weight:600;text-decoration:none;transition:transform .15s,box-shadow .15s}
+.gfav b{font-weight:800}
+.gfav .i{color:#FFB000;fill:#FFB000;stroke:#FFB000}
+.gfav .g-logo{flex:none;display:block}
+.gfav:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--vio);border-color:var(--vio)}
+
+/* Consentement CGU avant l'analyse IA */
+.cgu-box{display:flex;flex-direction:column;gap:8px;padding:16px 20px;border-radius:16px;background:#fff;border:1px solid var(--bd)}
+.cgu-box.ok{border-color:var(--vio);background:var(--sub)}
+.cgu-box.err{border:2px solid var(--red)}
+.cgu-l{display:flex;align-items:flex-start;gap:12px;font-size:14px;line-height:1.5;color:var(--navy);cursor:pointer}
+.cgu-l input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:var(--vio);cursor:pointer}
+.cgu-box>.xs{padding-left:32px}
+.lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--vioT);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.cgu-doc{gap:16px;max-height:50vh;overflow:auto;padding:16px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.cgu-doc h3{font-size:16px;margin-top:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 </style>
 <div id="app"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -137,6 +221,12 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.5}.errm{color:var(--i
 <script id="app-js">
 {
 const P={dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',cpu:'<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',layout:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M21 5h-4"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',brief:'<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',grad:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',cc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',ar:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',al:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',cr:'<path d="m9 6 6 6-6 6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',trend:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',bld:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',rep:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',play:'<polygon points="6 3 20 12 6 21 6 3"/>',menu:'<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',bm:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'};
+P.star='<path d="M12 2.8l2.85 5.78 6.37.93-4.61 4.49 1.09 6.35L12 17.35l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93z"/>';
+/* Favoris Google : domaine du site déployé (remplacez si besoin par votre nom de domaine) */
+const SITE_DOMAIN='pass-ia.vercel.app';
+const favDomain=()=>{const h=location.hostname;return(!h||/claude|anthropic|localhost|127\.0\.0\.1|usercontent/.test(h))?SITE_DOMAIN:h.replace(/^www\./,'')};
+const favUrl=()=>'https://www.google.com/preferences/favorites?q='+encodeURIComponent(favDomain());
+const favBtn=(cls='')=>`<a class="btn fav ${cls}" href="${favUrl()}" target="_blank" rel="noopener">${ic('star',18)}<span>Ajouter PASS-IA à vos favoris Google</span></a>`;
 const ic=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV=['','Débutant','Intermédiaire','Avancé'];
@@ -275,6 +365,7 @@ function pubNav(){return `<header class="pub-nav"><div class="in-w">${logo()}
 function home(){return pubNav()+`
 <section class="band hero" id="top"><div class="inner">
 <div class="col" style="gap:24px"><span class="chip cv" style="align-self:flex-start;padding:8px 12px">${ic('spark',14)} Matching IA fondé sur les compétences réelles</span>
+<a class="gfav" href="${favUrl()}" target="_blank" rel="noopener"><img class="g-logo" src="data:image/png;base64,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" alt="" width="20" height="20"><span>Ajouter PASS-IA à mes favoris <b>Google</b></span>${ic('star',16)}</a>
 <h1>Vos compétences ouvrent des portes.</h1>
 <p class="lead">PASS-IA vous aide à révéler votre potentiel, identifier vos compétences et trouver les opportunités professionnelles qui vous correspondent.</p>
 <div class="who"><button class="main" data-go="connexion-candidat"><span class="row sp">${tile('user','v',44)}${ic('ar')}</span><h3>Je suis candidat</h3><span class="sm mut">Analysez vos compétences et trouvez les offres qui vous correspondent.</span></button>
@@ -322,8 +413,11 @@ function shell(kind,act,body){const c=kind==='cand',nav=c?CNAV:ENAV;
  <nav class="nav">${nav.map(n=>`<button class="${n[0]===act?'on':''}" data-go="${n[0]}" ${n[0]===act?'aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('')}</nav><div style="flex:1"></div><nav class="nav"><button data-act="install">${ic('dl')}Installer l’application</button></nav>
  ${c?`<div style="background:var(--sub);border-radius:12px;padding:16px;gap:8px" class="col"><div class="row sp xs"><span class="mut">Profil complété</span><b style="color:var(--vioT)">${completion()} %</b></div>${bar(completion())}</div>`:''}
  <div class="row" style="padding:0 4px">${av(c?'SL':'CD',36,c?'':'background:var(--vio);color:#fff')}<div style="flex:1"><b class="sm">${c?esc(S.name):'Camille Durand'}</b><p class="xs ${c?'mut':''}" ${c?'':'style="color:#EBE7FF"'}>${c?'Développeuse web junior':'Chargée de recrutement'}</p></div><button class="ib" style="width:36px;height:36px;border:0;background:none;color:inherit" data-act="logout" aria-label="Se déconnecter">${ic('out',18)}</button></div></aside>`;
- const tab=`<nav class="tabbar">${nav.map(n=>`<button class="${n[0]===act?'on':''}" data-go="${n[0]}">${ic(n[1],22)}${n[3]}</button>`).join('')}<button data-act="logout">${ic('out',22)}Quitter</button></nav>`;
- return `<div class="app">${side}<main class="main"><div class="mtop">${logo()}<div class="row" style="gap:8px"><button class="btn bs" data-act="install" style="min-height:40px;padding:8px 12px">${ic('dl',18)} Installer</button>${av(c?'SL':'CD',36)}</div></div>${body}</main></div>${tab}`}
+ const mnav=`<div class="mnav" id="mnav" hidden><div class="row mn-who">${av(c?'SL':'CD',40,c?'':'background:var(--vio);color:#fff')}<div style="flex:1;min-width:0"><b class="sm">${c?esc(S.name):'Camille Durand'}</b><p class="xs mut">${c?'Développeuse web junior':'Chargée de recrutement · Digital Factory'}</p></div></div>
+ <nav class="mn-list" aria-label="Navigation principale">${nav.map(n=>`<button class="${n[0]===act?'on':''}" data-go="${n[0]}" ${n[0]===act?'aria-current="page"':''}>${ic(n[1],20)}<span>${n[2]}</span></button>`).join('')}</nav>
+ ${c?`<div class="mn-prog col"><div class="row sp xs"><span class="mut">Profil complété</span><b style="color:var(--vioT)">${completion()} %</b></div>${bar(completion())}</div>`:''}
+ <nav class="mn-list mn-foot"><button data-act="install">${ic('dl',20)}<span>Installer l’application</span></button><button data-act="logout">${ic('out',20)}<span>Se déconnecter</span></button></nav></div>`;
+ return `<div class="app">${side}<main class="main"><div class="mtop">${logo()}<div class="row" style="gap:8px"><button class="ib mt-inst" data-act="install" aria-label="Installer l’application">${ic('dl',20)}</button><button class="ib mt-burger" data-act="mnav" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mnav">${ic('menu',22)}</button></div></div>${body}</main></div>${mnav}<div class="mn-bg" id="mnbg" data-act="mnavclose" hidden></div>`}
 const completion=()=>Math.min(100,55+(S.cv?15:0)+Math.min(2,S.exps.length)*5+Math.min(3,S.forms.length)*3+(Object.keys(S.skills).length>=7?6:0));
 function topbar(t,s,right='',crumb=''){return `<div class="top"><div class="col" style="gap:4px">${crumb}<h1>${t}</h1>${s?`<p class="mut">${s}</p>`:''}</div><div class="row wrap">${right}</div></div>`}
 function bell(){const n=S.notifRead?0:3;return `<div style="position:relative"><button class="ib" data-act="bell" aria-label="Notifications" aria-expanded="false">${ic('bell',18)}${n?'<span class="dot"></span>':''}</button>
@@ -334,7 +428,7 @@ function cDash(){const g=globalScore(),apps=Object.keys(S.apps),best=[...OFFERS]
 return shell('cand','tableau-de-bord',topbar(`Bonjour ${esc(S.name.split(' ')[0])},`,'Voici où en est votre recherche cette semaine.',bell()+av('SL',44))+`
 <div class="grid gside"><div class="card hl row wrap" style="gap:32px;padding:32px">${ring(g,132,'#fff',null,'compatibilité',{track:'rgba(255,255,255,.22)',fg:'#fff',sfg:'#EBE7FF'})}
 <div class="col" style="gap:12px;flex:1;min-width:240px"><span class="over" style="color:#EBE7FF">Synthèse IA</span><h2>Votre profil est compatible avec ${g} % des compétences recherchées dans les offres analysées.</h2>
-<div class="row wrap"><button class="btn bi" data-go="diagnostic">${ic('upload',18)} Analyser mon CV</button><button class="btn" style="color:#fff;background:rgba(255,255,255,.12)" data-go="offres">Voir mes offres</button></div></div></div>
+<div class="row wrap acts"><button class="btn bi" data-go="diagnostic">${ic('upload',18)} Analyser mon CV</button><button class="btn" style="color:#fff;background:rgba(255,255,255,.12)" data-go="offres">Voir mes offres</button></div></div></div>
 <div class="card col" style="gap:16px">${head(`Profil complété à ${completion()} %`,'Un profil complet améliore votre matching')}${bar(completion())}
 ${[['Informations personnelles',1],['CV importé et analysé',!!S.cv],['Expériences professionnelles',S.exps.length>0],['Certifications',S.forms.length>=4]].map(([t,ok])=>`<div class="row sm" style="gap:12px;color:${ok?'var(--gt)':'var(--ot)'}">${ic(ok?'cc':'alert',18)}<span style="color:${ok?'var(--ink)':'var(--ot)'}">${t}</span></div>`).join('')}${link('Compléter mon profil','diagnostic')}</div></div>
 <div class="grid g4">${[['brief','v','Offres compatibles',OFFERS.filter(o=>score(o)>=70).length,'sur 24 offres analysées cette semaine'],['spark','g','Dernier diagnostic',Math.min(99,78+KEYS.filter(has).length*4)+'/100','Réalisé le '+S.diagDate],['send','o','Candidatures envoyées',apps.length,apps.length?'En attente de réponse':'Aucune pour le moment'],['eye','d','Vues de votre profil',12,'Par 7 entreprises ce mois-ci']].map(s=>`<div class="card col" style="gap:12px"><div class="row">${tile(s[0],s[1],40)}<span class="sm mut">${s[2]}</span></div><b style="font-size:28px;letter-spacing:-.02em">${s[3]}</b><span class="xs mut">${s[4]}</span></div>`).join('')}</div>
@@ -364,9 +458,21 @@ ${S.forms.map((f,i)=>`<div class="row">${tile(f[0],'g',36)}<div style="flex:1"><
 <span class="lbl">Transversales</span><div class="chips">${S.soft.map(t=>chip(t,'cg')).join('')}</div>
 <form id="f-skill" class="col" style="gap:8px"><label class="lbl" for="sk-n">Ajouter une compétence</label><div class="row"><input class="in" id="sk-n" placeholder="ex. Figma, Docker, anglais…" list="sk-list"><select class="in" id="sk-l" style="width:auto"><option value="1">Débutant</option><option value="2" selected>Intermédiaire</option><option value="3">Avancé</option></select></div>
 <datalist id="sk-list">${['TypeScript','Node.js','Docker','Tests unitaires','Figma','Symfony','WordPress','Python','Outils d’IA','Anglais'].map(x=>`<option value="${x}">`).join('')}</datalist><button class="btn bs" type="submit">${ic('plus',18)} Ajouter</button></form></div>
-${modelCard()}
 <div class="card dark col" style="gap:12px"><div class="row" style="gap:12px;color:#EBE7FF">${ic('lock',18)}<b class="sm" style="color:#fff">Vos données restent privées</b></div><p class="xs mut">Votre CV sert uniquement à l’analyse. Les recruteurs ne voient votre profil que si vous l’autorisez, et vous pouvez le supprimer à tout moment.</p></div></div></div>
-<div class="row" style="justify-content:flex-end"><button class="btn bs" data-act="draft">Enregistrer le brouillon</button><button class="btn bp blg" data-act="analyse" ${S.cv?'':'disabled'}>${ic('spark',18)} Lancer l’analyse IA</button></div>`)}
+<div class="cgu-box ${S.cguIA?'ok':''}" id="cgubox"><label class="cgu-l"><input type="checkbox" id="cgu-ia" ${S.cguIA?'checked':''} aria-describedby="cgu-help"><span>J’ai lu et j’accepte les <button type="button" class="lnk" data-act="cgu">conditions générales d’utilisation</button> et la <button type="button" class="lnk" data-act="cgu" data-tab="rgpd">politique de confidentialité</button>, et j’autorise PASS-IA à analyser mon CV avec l’IA. *</span></label><p class="xs mut" id="cgu-help">Obligatoire pour lancer l’analyse. Vous pouvez retirer votre accord et supprimer vos données à tout moment.</p></div>
+<div class="row wrap acts" style="justify-content:flex-end"><button class="btn bs" data-act="draft">Enregistrer le brouillon</button><button class="btn bp blg" id="btn-an" data-act="analyse" ${S.cv&&S.cguIA?'':'disabled'} title="${!S.cv?'Importez d’abord votre CV':!S.cguIA?'Acceptez les CGU pour lancer l’analyse':''}">${ic('spark',18)} Lancer l’analyse IA</button></div>`)}
+const CGU=[['1. Objet','PASS-IA est une plateforme qui aide les profils juniors Tech/IT à identifier leurs compétences et à trouver des offres compatibles. Les présentes conditions encadrent l’utilisation du service d’analyse de CV par intelligence artificielle.'],
+['2. Analyse par l’IA','Le texte de votre CV et les informations de votre parcours sont transmis à un modèle d’IA (Mistral AI, hébergé dans l’Union européenne) uniquement pour en extraire vos compétences et calculer vos scores de compatibilité. Vos données ne servent pas à entraîner le modèle.'],
+['3. Une aide à la décision','Les résultats de l’IA sont des suggestions. Vous pouvez les vérifier, les corriger ou les supprimer avant qu’ils soient utilisés. Aucune décision de recrutement n’est prise automatiquement par PASS-IA.'],
+['4. Visibilité de votre profil','Les recruteurs ne voient votre profil que si vous l’autorisez. Vos coordonnées restent masquées tant que vous n’acceptez pas un échange.'],
+['5. Engagements de l’utilisateur','Vous vous engagez à fournir des informations exactes et à ne pas importer de document contenant des données de tiers sans leur accord.']];
+const RGPD=[['Données traitées','CV (texte), expériences, formations, compétences, préférences de recherche.'],['Finalité et base légale','Analyse de compétences et mise en relation avec des offres, sur la base de votre consentement (art. 6.1.a du RGPD).'],['Durée de conservation','Tant que votre compte est actif, puis 12 mois maximum après votre dernière connexion. Le fichier CV d’origine n’est pas conservé après extraction du texte.'],['Vos droits','Accès, rectification, effacement, portabilité, retrait du consentement à tout moment : depuis votre profil ou à dpo@pass-ia.fr. Vous pouvez aussi saisir la CNIL.']];
+function cguModal(tab){const sec=(L)=>L.map(([h,p])=>`<div class="col" style="gap:4px"><b class="sm">${h}</b><p class="sm mut">${p}</p></div>`).join('');
+ modal(`<h2>Conditions d’utilisation de l’analyse IA</h2><p class="xs mut">Version du 10 décembre 2026 · données fictives de démonstration</p>
+ <div class="cgu-doc col"><h3 id="cgu-cg">Conditions générales d’utilisation</h3>${sec(CGU)}<h3 id="cgu-rgpd">Politique de confidentialité</h3>${sec(RGPD)}</div>
+ <div class="row wrap acts" style="justify-content:flex-end"><button class="btn bs" data-act="close">Fermer</button><button class="btn bp" data-act="cguok">${ic('check',18)} J’accepte</button></div>`);
+ if(tab==='rgpd')setTimeout(()=>document.getElementById('cgu-rgpd')?.scrollIntoView({block:'start'}),40)}
+function setCgu(v){S.cguIA=v;save();const c=document.getElementById('cgu-ia'),b=document.getElementById('btn-an'),x=document.getElementById('cgubox');if(c)c.checked=v;if(x)x.classList.toggle('ok',v);if(b){b.disabled=!(S.cv&&v);b.title=!S.cv?'Importez d’abord votre CV':!v?'Acceptez les CGU pour lancer l’analyse':''}}
 function modelCard(){const m=S.model,pv=prov(m.id),ok=pv==='claude'?!!CAP.sample:pv==='mistral'?!ON_CLAUDE:true;
  const st=pv==='demo'?['Simulation','cn']:ok?[pv==='mistral'?'Mistral via le serveur':'Claude connecté','cg']:['Indisponible ici','co'];
  const opt=x=>`<label class="row" style="border:1px solid ${m.id===x.id?'var(--ink)':'var(--bd)'};background:${m.id===x.id?'var(--vs)':'transparent'};border-radius:12px;padding:12px;gap:12px;cursor:pointer"><input type="radio" name="model" value="${x.id}" ${m.id===x.id?'checked':''} style="width:18px;height:18px;accent-color:#6C43E8;flex:none"><span style="flex:1"><b class="sm">${x.n}</b><br><span class="xs mut">${x.d}</span></span>${x.p==='mistral'&&ON_CLAUDE?chip('Version hébergée','cn'):x.p==='claude'&&!ON_CLAUDE?chip('Sur claude.ai','cn'):''}</label>`;
@@ -388,7 +494,7 @@ const dv=A&&A.dev.length?A.dev.map(x=>[x.nom,x.raison]):(dev.length?dev.slice(0,
 const recos=A&&A.recos.length?A.recos.map((t,i)=>[t,'']):(dev.length?dev.slice(0,3):[['Postuler','']]).map(([k,n])=>{const cs=COURSES.find(c=>c.skill===k);return [cs?'Suivre le module « '+cs.t+' » ('+cs.h+')':k==='Postuler'?'Postulez à vos meilleures offres':'Découvrir '+k+' sur un projet personnel',n?'Débloque '+n+' offre'+(n>1?'s':'')+' et augmente vos scores de compatibilité.':'']});
 return shell('cand','diagnostic',topbar('Résultats de votre diagnostic','Analyse du '+S.diagDate+' · fondée sur votre CV, '+S.exps.length+' expériences et '+S.forms.length+' formations.',`<button class="btn bs" data-go="diagnostic">Refaire l’analyse</button><button class="btn bp" data-go="offres">Voir les offres compatibles ${ic('ar',18)}</button>`,`<div class="crumb"><button data-go="diagnostic">Profil IA</button>${ic('cr',14)}Résultats</div>`)+`
 <div class="card row wrap" style="gap:32px">${ring(g,132,'var(--vio)',String(g),'sur 100')}<div class="col" style="gap:8px;flex:1;min-width:240px"><div class="chips">${chip('Profil identifié')}${chip(A?'Analysé par '+A.model:'Analyse simulée (mode démo)',A?'cg':'cn')}</div><h2>${esc(A?A.profil:'Développeuse web junior orientée front-end')}</h2><p class="sm mut">${esc(A?A.resume:'Solide base en intégration et en interfaces. Vos expériences en alternance prouvent des compétences transférables utiles en équipe produit.')}</p></div>
-<div class="row wrap">${[[sk.length,'compétences techniques','t-v'],[S.soft.length,'compétences transversales','t-g'],[trf.length,'compétences transférables','t-o']].map(k=>`<div class="tile ${k[2]}" style="display:block;padding:16px;width:132px"><b style="font-size:28px">${k[0]}</b><p class="xs" style="color:var(--ink)">${k[1]}</p></div>`).join('')}</div></div>
+<div class="row wrap kpis">${[[sk.length,'compétences techniques','t-v'],[S.soft.length,'compétences transversales','t-g'],[trf.length,'compétences transférables','t-o']].map(k=>`<div class="tile ${k[2]}" style="display:block;padding:16px;width:132px"><b style="font-size:28px">${k[0]}</b><p class="xs" style="color:var(--ink)">${k[1]}</p></div>`).join('')}</div></div>
 <div class="grid g2"><div class="card col" style="gap:16px">${head('Compétences techniques','Niveau estimé à partir de vos réalisations')}${sk.map(([n,l])=>`<div class="row" style="gap:16px"><span class="sm" style="width:110px;font-weight:500">${esc(n)}</span>${bar([0,35,62,88][l],l>=3?'g':'')}${lvChip(l)}</div>`).join('')}</div>
 <div class="card col" style="gap:16px">${head('Compétences transversales','Repérées dans vos expériences')}${soft.map(k=>`<div class="row" style="align-items:flex-start">${tile('cc','g',32)}<div><b class="sm">${esc(k[0])}</b><p class="xs mut">Preuve : ${esc(k[1]||'—')}</p></div></div>`).join('')}</div></div>
 <div class="grid g3">${[['Points forts','Ce qui vous distingue','award','g',forts],['Compétences transférables','Acquises ailleurs, utiles ici','rep','v',trf],['Compétences à développer','Les plus demandées dans vos offres','trend','o',dv]].map(c=>`<div class="card col" style="gap:12px"><div class="row">${tile(c[2],c[3],36)}<div><h3>${c[0]}</h3><p class="xs mut">${c[1]}</p></div></div>${c[4].map(i=>`<div style="background:var(--sub);border-radius:10px;padding:12px"><b class="sm">${esc(i[0])}</b>${i[1]?`<p class="xs mut">${esc(i[1])}</p>`:''}</div>`).join('')}</div>`).join('')}</div>
@@ -397,7 +503,7 @@ return shell('cand','diagnostic',topbar('Résultats de votre diagnostic','Analys
 <div class="grid g3" style="gap:16px">${recos.map((r,i)=>`<div class="dk2 col" style="gap:8px"><b style="font-size:26px;color:#EBE7FF">${i+1}</b><b class="sm">${esc(r[0])}</b>${r[1]?`<p class="xs mut">${esc(r[1])}</p>`:''}</div>`).join('')}</div></div>`)}
 
 function offers(){return shell('cand','offres',topbar('Offres compatibles','Classées selon vos compétences réelles et transférables.',bell()+av('SL',44))+`
-<div class="card" style="padding:16px"><form id="f-filt" class="row wrap" style="gap:12px"><label class="row in" style="flex:1 1 260px;padding:0 16px;gap:12px">${ic('search',18)}<input id="q" aria-label="Rechercher" placeholder="Intitulé, entreprise, compétence…" value="${esc(S.filt.q)}" style="border:0;outline:0;background:none;flex:1;font-size:16px;min-height:42px"></label>
+<div class="card" style="padding:16px"><form id="f-filt" class="filters"><label class="row in srch" style="padding:0 16px;gap:12px">${ic('search',18)}<input id="q" aria-label="Rechercher" placeholder="Intitulé, entreprise, compétence…" value="${esc(S.filt.q)}" style="border:0;outline:0;background:none;flex:1;font-size:16px;min-height:42px"></label>
 ${sel('job','Métier',['Front-end','Full-stack','Web','IA'])}${sel('city','Localisation',['Paris','Lyon','Lille','Nantes','Télétravail'])}${sel('ct','Contrat',['CDI','CDD','Alternance','Stage'])}
 <select class="in" id="sort" style="width:auto" aria-label="Trier"><option value="score" ${S.filt.sort==='score'?'selected':''}>Trier : compatibilité</option><option value="date" ${S.filt.sort==='date'?'selected':''}>Trier : plus récentes</option></select></form></div>
 <div class="grid gside" style="align-items:start"><div class="col" style="gap:16px"><div class="row sp wrap"><span class="sm mut" id="count"></span><button class="btn bg" data-act="resetf" style="min-height:36px">Effacer les filtres</button></div><div id="olist" class="col" style="gap:16px"></div></div>
@@ -410,16 +516,16 @@ function renderOffers(){const el=document.getElementById('olist');if(!el)return;
  L.sort((a,b)=>f.sort==='date'?a.days-b.days:score(b)-score(a));
  document.getElementById('count').textContent=L.length+' offre'+(L.length>1?'s':'')+' correspond'+(L.length>1?'ent':'')+' à votre recherche';
  el.innerHTML=L.length?L.map((o,i)=>{const s=score(o),miss=o.miss.filter(k=>!has(k)),ok=o.need.filter(has);
- return `<article class="card offer ${i===0&&f.sort==='score'?'sel':''}" data-go="offre-${o.id}" tabindex="0" role="link" aria-label="${esc(o.t)}, ${s} %">${coTile(o,56)}<div class="col" style="gap:8px;flex:1"><div class="row wrap" style="gap:12px"><h3>${o.t}</h3><span class="xs mut">· il y a ${o.days} jours</span>${S.apps[o.id]?chip('Candidature envoyée','cg'):''}</div>
+ return `<article class="card offer ${i===0&&f.sort==='score'?'sel':''}" data-go="offre-${o.id}" tabindex="0" role="link" aria-label="${esc(o.t)}, ${s} %">${coTile(o,56)}<div class="col" style="gap:8px;flex:1"><div class="row wrap" style="gap:12px"><h3>${o.t}</h3><span class="xs mut ago">il y a ${o.days} jours</span>${S.apps[o.id]?chip('Candidature envoyée','cg'):''}</div>
  <div class="meta"><span>${ic('bld',16)}${o.co}</span><span>${ic('pin',16)}${o.city}</span><span>${ic('brief',16)}${o.ct}</span></div><div class="chips">${ok.slice(0,4).map(k=>chip(k,'cg')).join('')}${miss.map(k=>chip(k+' à acquérir','co')).join('')}</div></div>
- <div class="col rg" style="gap:8px;align-items:center">${ring(s,78,s>=85?'var(--gr)':'var(--vio)',null,null,{th:7})}<span class="xs mut">compatibilité</span><button class="ib" style="width:36px;height:36px;color:${S.saved[o.id]?'var(--vioT)':'inherit'}" data-act="save" data-id="${o.id}" aria-label="Sauvegarder" aria-pressed="${!!S.saved[o.id]}">${ic('bm',16)}</button></div></article>`}).join(''):`<div class="empty">Aucune offre ne correspond à ces filtres.<br><button class="btn bs" style="margin-top:12px" data-act="resetf">Effacer les filtres</button></div>`;
+ <div class="col orr" style="gap:8px;align-items:center">${ring(s,78,s>=85?'var(--gr)':'var(--vio)',null,null,{th:7})}<span class="xs mut">compatibilité</span><button class="ib" style="width:36px;height:36px;color:${S.saved[o.id]?'var(--vioT)':'inherit'}" data-act="save" data-id="${o.id}" aria-label="Sauvegarder" aria-pressed="${!!S.saved[o.id]}">${ic('bm',16)}</button></div></article>`}).join(''):`<div class="empty">Aucune offre ne correspond à ces filtres.<br><button class="btn bs" style="margin-top:12px" data-act="resetf">Effacer les filtres</button></div>`;
  animate(el)}
 
 function offerDetail(id){const o=OFFERS.find(x=>x.id===id);if(!o)return offers();const s=score(o),ok=o.need.filter(has),miss=o.need.filter(k=>!has(k)),applied=S.apps[id];
  const parts=[['Compétences techniques',Math.min(99,Math.round(ok.length/o.need.length*100)+4)],['Compétences transversales',95],['Contexte et expérience',88],['Formation',85]];
 return shell('cand','offres',`<div class="crumb"><button data-go="offres">Offres compatibles</button>${ic('cr',14)}${o.t}</div>
 <div class="card row wrap" style="gap:24px">${coTile(o,64)}<div class="col" style="gap:8px;flex:1;min-width:240px"><h1>${o.t}</h1><div class="meta"><span>${ic('bld',16)}${o.co}</span><span>${ic('pin',16)}${o.city} (${o.remote})</span><span>${ic('brief',16)}${o.ct}</span><span>${ic('clock',16)}Publiée il y a ${o.days} jours</span></div></div>
-<div class="row wrap"><button class="btn bs" data-act="save" data-id="${o.id}" aria-pressed="${!!S.saved[o.id]}">${ic('bm',18)} ${S.saved[o.id]?'Sauvegardée':'Sauvegarder'}</button>${applied?`<button class="btn bok blg" data-go="candidature-${o.id}">${ic('cc',18)} Candidature envoyée</button>`:`<button class="btn bp blg" data-act="apply" data-id="${o.id}">${ic('send',18)} Postuler</button>`}</div></div>
+<div class="row wrap acts"><button class="btn bs" data-act="save" data-id="${o.id}" aria-pressed="${!!S.saved[o.id]}">${ic('bm',18)} ${S.saved[o.id]?'Sauvegardée':'Sauvegarder'}</button>${applied?`<button class="btn bok blg" data-go="candidature-${o.id}">${ic('cc',18)} Candidature envoyée</button>`:`<button class="btn bp blg" data-act="apply" data-id="${o.id}">${ic('send',18)} Postuler</button>`}</div></div>
 <div class="grid gside" style="align-items:start"><div class="col" style="gap:24px"><div class="card col" style="gap:12px"><h3>Description du poste</h3><p class="sm">${o.desc}</p><p class="sm"><b>Rémunération :</b> ${o.sal}</p><b class="sm">Missions</b>${o.missions.map(m=>`<div class="li sm" style="color:var(--vioT)">${ic('cr',18)}<span style="color:var(--ink)">${m}</span></div>`).join('')}</div>
 <div class="card col" style="gap:16px">${head('Compétences recherchées',o.need.length+' compétences demandées · '+ok.length+' couvertes par votre profil')}
 ${[['Déjà maîtrisées','cg','cc','var(--gt)',ok.map(k=>k+(S.skills[k]?' · '+LV[S.skills[k]].toLowerCase():''))],['Transférables','cv','rep','var(--vioT)',o.transf],['Manquantes','co','alert','var(--ot)',miss]].map(g=>`<div class="col" style="gap:8px"><span class="row sm" style="gap:8px;color:${g[3]}">${ic(g[2],18)}<b style="color:var(--ink)">${g[0]}</b></span><div class="chips">${g[4].length?g[4].map(k=>chip(k,g[1])).join(''):'<span class="xs mut">Aucune — bravo !</span>'}</div></div>`).join('')}</div></div>
@@ -433,7 +539,7 @@ return shell('cand','offres',`<div style="display:grid;place-items:center;paddin
 <span class="tile t-g" style="width:72px;height:72px;border-radius:50%">${ic('check',36)}</span><h1>Candidature envoyée à ${o.co}</h1><p class="mut">${o.t} · ${o.city} · ${o.ct} · compatibilité de ${score(o)} %</p>
 <div class="col" style="gap:12px;background:var(--sub);border-radius:12px;padding:24px;width:100%;text-align:left"><b class="sm">Ce que le recruteur peut voir</b>${['Votre profil de compétences et le détail du matching','Votre CV et votre parcours','Vos coordonnées, uniquement pour cette candidature'].map(t=>`<div class="li sm" style="color:var(--gt)">${ic('cc',18)}<span style="color:var(--ink)">${t}</span></div>`).join('')}</div>
 <span class="row xs mut">${ic('clock',16)} Envoyée le ${S.apps[id].d} · réponse moyenne de l’entreprise : 5 jours</span>
-<div class="row wrap" style="justify-content:center"><button class="btn bs" data-go="offres">Voir d’autres offres</button><button class="btn bp" data-go="tableau-de-bord">Retour au tableau de bord</button></div></div></div>`)}
+<div class="row wrap acts" style="justify-content:center"><button class="btn bs" data-go="offres">Voir d’autres offres</button><button class="btn bp" data-go="tableau-de-bord">Retour au tableau de bord</button></div></div></div>`)}
 
 function training(){const tot=COURSES.reduce((a,c)=>a+S.courses[c.id],0),pct=Math.round(tot/(COURSES.length*4)*100);
 return shell('cand','formation',topbar('Formation et évolution','Développez les compétences les plus recherchées et préparez-vous aux métiers augmentés par l’IA.',chip('Fonctionnalité complémentaire','cn')+av('SL',44))+`
@@ -449,8 +555,8 @@ return shell('cand','formation',topbar('Formation et évolution','Développez le
 function eDash(){const o=entOffer(),R=ranked(o),top=R[0];
 return shell('ent','recruteur',topbar('Bonjour Camille,','Digital Factory · '+S.ent.filter(x=>x.st==='Active').length+' offres actives',`<button class="btn bp" data-go="publier">${ic('plus',18)} Publier une offre</button>`)+`
 <div class="grid g4">${[['brief','v','Offres actives',S.ent.filter(x=>x.st==='Active').length,S.ent.filter(x=>x.st!=='Active').length+' brouillon'],['users','g','Candidats compatibles',CANDS.filter(c=>S.ent.some(x=>cScore(c,x)>=70)).length,'Profils juniors à plus de 70 %'],['eye','o','Profils consultés',18+Object.keys(S.short).length,'Avec l’accord des candidats'],['clock','d','Délai de présélection','3 j','Contre 12 j auparavant']].map(s=>`<div class="card col" style="gap:12px"><div class="row">${tile(s[0],s[1],40)}<span class="sm mut">${s[2]}</span></div><b style="font-size:28px">${s[3]}</b><span class="xs mut">${s[4]}</span></div>`).join('')}</div>
-<div class="card" style="padding:0;overflow:hidden"><div class="row sp" style="padding:24px 24px"><h3>Offres publiées</h3><span class="xs mut">Cliquez sur une offre pour voir ses candidats</span></div><div class="scroll"><table class="tbl"><thead><tr><th>Intitulé</th><th>Contrat</th><th>Lieu</th><th>Candidats compatibles</th><th>Statut</th><th>Publiée le</th></tr></thead><tbody>
-${S.ent.map(x=>`<tr class="click" data-act="pick" data-id="${x.id}" ${x.id===o.id?'style="outline:2px solid var(--vio);outline-offset:-2px"':''}><td><b>${esc(x.t)}</b></td><td>${esc(x.ct)}</td><td>${esc(x.city)}</td><td>${chip(ranked(x).filter(r=>r.s>=70).length+' profils','cv')}</td><td>${chip(x.st,x.st==='Active'?'cg':'cn')}</td><td>${esc(x.date)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="card" style="padding:0;overflow:hidden"><div class="row sp wrap" style="padding:24px;gap:8px 16px"><h3>Offres publiées</h3><span class="xs mut">Cliquez sur une offre pour voir ses candidats</span></div><div class="scroll"><table class="tbl"><thead><tr><th>Intitulé</th><th>Contrat</th><th>Lieu</th><th>Candidats compatibles</th><th>Statut</th><th>Publiée le</th></tr></thead><tbody>
+${S.ent.map(x=>`<tr class="click" data-act="pick" data-id="${x.id}" ${x.id===o.id?'style="outline:2px solid var(--vio);outline-offset:-2px"':''}><td data-l="Intitulé"><b>${esc(x.t)}</b></td><td data-l="Contrat">${esc(x.ct)}</td><td data-l="Lieu">${esc(x.city)}</td><td data-l="Candidats compatibles">${chip(ranked(x).filter(r=>r.s>=70).length+' profils','cv')}</td><td data-l="Statut">${chip(x.st,x.st==='Active'?'cg':'cn')}</td><td data-l="Publiée le">${esc(x.date)}</td></tr>`).join('')}</tbody></table></div></div>
 <div class="row sp wrap"><div><h2>Candidats recommandés par PASS-IA</h2><p class="sm mut">Pour l’offre « ${esc(o.t)} » · profils visibles avec l’accord des candidats</p></div>
 <select class="in" id="entsel" style="width:auto" aria-label="Offre">${S.ent.map(x=>`<option value="${x.id}" ${x.id===o.id?'selected':''}>Offre : ${esc(x.t)}</option>`).join('')}</select></div>
 <div class="grid gside" style="align-items:start"><div class="card col" style="gap:16px;border:2px solid var(--vio)"><div class="row wrap" style="gap:16px">${av(top.c.ini,56)}<div style="flex:1"><h3>${top.c.n}</h3><p class="sm mut">${top.c.role} · ${top.c.city}</p>${chip('Meilleure correspondance')}</div>${ring(top.s,84,'var(--gr)')}</div>
@@ -465,7 +571,7 @@ return shell('ent','publier',topbar('Publier une offre','Décrivez les compéten
 <form id="f-pub" class="grid gside" style="align-items:start" novalidate><div class="col" style="gap:24px"><div class="card col"><h3>Informations générales</h3>
 <div class="field"><label for="p-t">Intitulé du poste *</label><input class="in" id="p-t" value="${esc(draft.t)}" placeholder="ex. Développeur Full-stack junior"><span class="errm" id="e-t"></span></div>
 <div class="grid g2" style="gap:16px"><div class="field"><label for="p-city">Localisation</label><input class="in" id="p-city" value="${esc(draft.city)}"></div><div class="field"><label for="p-rem">Télétravail</label><select class="in" id="p-rem">${['Sur site','1 jour par semaine','2 jours par semaine','100 % télétravail'].map(x=>`<option ${draft.remote===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
-<span class="lbl">Type de contrat</span><div class="seg" role="group" aria-label="Type de contrat">${['CDI','CDD','Alternance','Stage'].map(c=>`<button type="button" aria-pressed="${draft.ct===c}" data-act="ct" data-v="${c}">${c}</button>`).join('')}</div>
+<span class="lbl">Type de contrat</span><div class="seg s4" role="group" aria-label="Type de contrat">${['CDI','CDD','Alternance','Stage'].map(c=>`<button type="button" aria-pressed="${draft.ct===c}" data-act="ct" data-v="${c}">${c}</button>`).join('')}</div>
 <div class="field"><label for="p-d">Description du poste</label><textarea class="in" id="p-d" placeholder="Missions, équipe, accompagnement…">${esc(draft.desc)}</textarea></div>
 <div class="row sp" style="background:var(--sub);border-radius:12px;padding:16px"><span><b class="sm">Exiger un diplôme précis</b><br><span class="xs mut">Déconseillé : PASS-IA évalue les compétences réelles</span></span><button type="button" class="toggle" aria-pressed="${draft.dip}" aria-label="Exiger un diplôme" data-act="dip"></button></div></div>
 <div class="card col" style="gap:12px">${head('Compétences attendues * ','Niveau et importance de chaque compétence')}<div id="pskills" class="col" style="gap:12px"></div><span class="errm" id="e-sk"></span>
@@ -483,7 +589,7 @@ function renderPub(){const el=document.getElementById('pskills');if(!el)return;
 function profile(id){const c=CANDS.find(x=>x.id===id);if(!c)return eDash();const o=entOffer(),s=cScore(c,o),st=S.contact[id];
 return shell('ent','candidat-am',`<div class="crumb"><button data-go="recruteur">Candidats recommandés</button>${ic('cr',14)}${c.n}</div>
 <div class="card row wrap" style="gap:24px">${av(c.ini,80)}<div class="col" style="gap:8px;flex:1;min-width:240px"><h1>${c.n}</h1><p class="mut">${c.role} · ${c.city} · ${c.avail}</p><div class="chips">${chip('Profil vérifié','cg')}${S.short[id]?chip('Présélectionné'):''}<span class="chip cn">${ic(st==='ok'?'eye':'lock',14)} ${st==='ok'?'Coordonnées partagées':'Coordonnées masquées'}</span></div></div>
-<div class="row wrap"><button class="btn bs" data-act="short" data-id="${id}">${ic('bm',18)} ${S.short[id]?'Présélectionné':'Présélectionner'}</button>${st?`<button class="btn bok blg" disabled style="background:var(--gs)!important;color:var(--gt)!important">${ic(st==='ok'?'cc':'clock',18)} ${st==='ok'?'Entretien accepté':'Demande envoyée'}</button>`:`<button class="btn bp blg" data-act="contact" data-id="${id}">${ic('cal',18)} Proposer un entretien</button>`}</div></div>
+<div class="row wrap acts"><button class="btn bs" data-act="short" data-id="${id}">${ic('bm',18)} ${S.short[id]?'Présélectionné':'Présélectionner'}</button>${st?`<button class="btn bok blg" disabled style="background:var(--gs)!important;color:var(--gt)!important">${ic(st==='ok'?'cc':'clock',18)} ${st==='ok'?'Entretien accepté':'Demande envoyée'}</button>`:`<button class="btn bp blg" data-act="contact" data-id="${id}">${ic('cal',18)} Proposer un entretien</button>`}</div></div>
 <div class="row wrap" style="gap:8px"><span class="sm mut">Autres candidats :</span>${CANDS.filter(x=>x.id!==id).map(x=>`<button class="chip cn" style="cursor:pointer;min-height:32px" data-go="candidat-${x.id}">${x.n}</button>`).join('')}</div>
 <div class="grid gside" style="align-items:start"><div class="col" style="gap:24px"><div class="card col" style="gap:12px"><h3>Présentation</h3><p class="sm">${c.bio}</p></div>
 <div class="card col" style="gap:16px"><h3>Parcours et expériences</h3>${c.exps.map((e,i)=>`<div class="row" style="align-items:flex-start;gap:16px"><span style="width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none;background:${i?'var(--lav)':'var(--vio)'}"></span><div><b class="sm">${e[0]}</b><p class="xs mut">${e[1]}</p><p class="sm">${e[2]}</p></div></div>`).join('')}</div>
@@ -520,7 +626,7 @@ function loader(steps,done){document.getElementById('layer').innerHTML=`<div cla
 const today=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
 
 /* ---------- Menu de démonstration ---------- */
-function renderDemo(){document.getElementById('demo').innerHTML=`<button class="btn bs" data-act="demo" aria-expanded="false" style="min-height:40px">${ic('play',14)} Démo</button><div class="card menu" id="dmenu" hidden>
+function renderDemo(){document.getElementById('demo').innerHTML=`<button class="btn bs" data-act="demo" aria-expanded="false" aria-label="Menu de démonstration" style="min-height:44px">${ic('play',14)}<span class="dlab">Démo</span></button><div class="card menu" id="dmenu" hidden>
 <p class="xs mut" style="padding:8px 12px">Accès direct aux écrans · données fictives</p>${[['accueil','Accueil',null],['tableau-de-bord','Candidat · Tableau de bord','cand'],['diagnostic','Candidat · Profil IA','cand'],['resultats','Candidat · Résultats','cand'],['offres','Candidat · Offres','cand'],['offre-ts','Candidat · Détail d’une offre','cand'],['formation','Candidat · Formation','cand'],['recruteur','Entreprise · Tableau de bord','ent'],['publier','Entreprise · Publier une offre','ent'],['candidat-am','Entreprise · Profil candidat','ent']].map(x=>`<button data-act="jump" data-h="${x[0]}" data-r="${x[2]||''}">${x[1]}</button>`).join('')}
 <button data-act="install">${ic('dl',14)} Installer l’application</button><button data-act="pwa">${ic('dl',14)} Télécharger le pack PWA</button><button data-act="reset" style="color:#E51F3B">${ic('refresh',14)} Réinitialiser la démonstration</button></div>`}
 
@@ -532,10 +638,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  if(t.dataset.scroll){const el=document.getElementById(t.dataset.scroll);el&&el.scrollIntoView({behavior:'smooth'});document.getElementById('nl')?.classList.remove('open');return}
  const a=t.dataset.act;
  if(a==='save'){e.stopPropagation();S.saved[t.dataset.id]=!S.saved[t.dataset.id];save();toast(S.saved[t.dataset.id]?'Offre sauvegardée':'Offre retirée des favoris','',S.saved[t.dataset.id]?'bm':'x');location.hash.startsWith('#offre-')?render(false):renderOffers();return}
- if(t.dataset.go&&!a){e.preventDefault();go(t.dataset.go);return}
+ if(t.dataset.go&&!a){e.preventDefault();document.body.classList.remove('mn-open');go(t.dataset.go);return}
+ if(a==='install'||a==='logout')closeMnav();
  const id=t.dataset.id;
  switch(a){
  case'burger':document.getElementById('nl').classList.toggle('open');break;
+ case'mnav':{const m=document.getElementById('mnav'),b=document.getElementById('mnbg'),o=m.hidden;m.hidden=!o;b.hidden=!o;t.setAttribute('aria-expanded',o);t.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu');t.innerHTML=ic(o?'x':'menu',22);document.body.classList.toggle('mn-open',o);if(o)m.querySelector('.on,button')?.focus();break}
+ case'mnavclose':closeMnav();break;
  case'authmode':{const up=t.dataset.m==='up';t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));document.getElementById('f-name').hidden=!up;document.getElementById('f-cgu').hidden=!up;document.getElementById('a-sub').textContent=up?'Créer mon compte':'Se connecter';break}
  case'logout':S.role=null;save();toast('Vous êtes déconnecté','À bientôt sur PASS-IA','out');go('accueil');break;
  case'bell':{const p=document.getElementById('pop');p.hidden=!p.hidden;t.setAttribute('aria-expanded',!p.hidden);if(!S.notifRead){S.notifRead=true;save();t.querySelector('.dot')?.remove()}break}
@@ -546,7 +655,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  case'delform':S.forms.splice(+t.dataset.i,1);save();render(false);break;
  case'delskill':delete S.skills[t.dataset.k];save();render(false);break;
  case'draft':save();toast('Brouillon enregistré','Vous pourrez reprendre votre diagnostic plus tard');break;
- case'analyse':runAnalysis();break;
+ case'analyse':if(!S.cguIA){const x=document.getElementById('cgubox');x?.classList.add('err');x?.scrollIntoView({block:'center'});toast('Conditions à accepter','Cochez la case pour lancer l’analyse IA','lock');break}runAnalysis();break;
+ case'cgu':cguModal(t.dataset.tab);break;
+ case'cguok':closeM();setCgu(true);toast('Conditions acceptées','Vous pouvez lancer l’analyse IA','check');break;
  case'abortai':if(window._ctl)window._ctl.abort();break;
  case'depth':S.model.depth=t.dataset.v;save();document.getElementById('mcard').outerHTML=modelCard();break;
  case'resetprompt':S.model.prompt=DEF_PROMPT;save();document.getElementById('mcard').outerHTML=modelCard();toast('Consignes rétablies');break;
@@ -589,13 +700,15 @@ const err=(id,m)=>{const el=document.getElementById(id);if(el)el.textContent=m};
 function syncDraft(){if(!draft)return;const v=k=>document.getElementById(k)?.value??'';draft.t=v('p-t').trim();draft.city=v('p-city');draft.remote=v('p-rem');draft.desc=v('p-d')}
 function addPsk(k){const inp=document.getElementById('p-sk');k=(k||inp.value).trim();if(!k)return;if(draft.sk.some(s=>s[0].toLowerCase()===k.toLowerCase())){toast('Compétence déjà ajoutée',k,'alert');return}draft.sk.push([k,2,0]);inp.value='';err('e-sk','');renderPub()}
 document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='cgu-ia'){setCgu(t.checked);document.getElementById('cgubox')?.classList.remove('err')}
  if(['job','city','ct','sort'].includes(t.id)){S.filt[t.id]=t.value;save();renderOffers()}
  if(t.id==='entsel'){S.entSel=t.value;save();render(false)}
  if(t.dataset.act==='lvl'){draft.sk[+t.dataset.i][1]=+t.value;renderPub()}
  if(t.id==='cvf'&&t.files[0])takeCv(t.files[0]);
  if(t.name==='model'){S.model.id=t.value;save();document.getElementById('mcard').outerHTML=modelCard()}});
 document.addEventListener('input',e=>{if(e.target.id==='mprompt'){S.model.prompt=e.target.value;save()}if(e.target.id==='mendp'){S.model.endpoint=e.target.value.trim();save()}if(e.target.id==='cvtxt'){S.cvText=e.target.value.slice(0,20000);save()}if(e.target.id==='q'){S.filt.q=e.target.value;save();renderOffers()}if(e.target.classList.contains('err'))e.target.classList.remove('err')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();const m=document.getElementById('dmenu');if(m)m.hidden=true}
+function closeMnav(){const m=document.getElementById('mnav');if(!m||m.hidden)return;m.hidden=true;document.getElementById('mnbg').hidden=true;document.body.classList.remove('mn-open');const t=document.querySelector('.mt-burger');if(t){t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','Ouvrir le menu');t.innerHTML=ic('menu',22);t.focus()}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeMnav();const m=document.getElementById('dmenu');if(m)m.hidden=true}
  if(e.key==='Enter'&&e.target.id==='p-sk'){e.preventDefault();addPsk()}
  if((e.key==='Enter'||e.key===' ')&&e.target.matches('article.offer,#dz')){e.preventDefault();e.target.id==='dz'?document.getElementById('cvf').click():go(e.target.dataset.go)}});
 async function extractText(f){const ext=f.name.split('.').pop().toLowerCase();
@@ -616,7 +729,7 @@ function applyAI(j,label){const tech={};arr(j.techniques).slice(0,10).forEach(x=
   transf:arr(j.transferables).slice(0,4).map(x=>({de:str(x&&x.de),vers:str(x&&x.vers)})).filter(x=>x.de),forts:arr(j.points_forts).slice(0,3).map(x=>({titre:str(x&&x.titre),detail:str(x&&x.detail)})).filter(x=>x.titre),
   dev:arr(j.a_developper).slice(0,4).map(x=>({nom:str(x&&x.nom),raison:str(x&&x.raison)})).filter(x=>x.nom),metiers:arr(j.metiers).slice(0,4).map(x=>({titre:str(x&&x.titre),compatibilite:+x.compatibilite||0})).filter(x=>x.titre),recos:arr(j.recommandations).slice(0,3).map(str).filter(Boolean)};
  S.diagDate=today();save()}
-async function runAnalysis(){const m=S.model,pv=prov(m.id),text=(S.cvText||'').trim(),label=mLabel(m.id);
+async function runAnalysis(){const m=Object.assign({},S.model,{id:ON_CLAUDE?'claude-sonnet-5-5':'mistral-small-latest',depth:'medium',prompt:DEF_PROMPT,endpoint:S.model.endpoint||'/api/analyse'}),pv=prov(m.id),text=(S.cvText||'').trim(),label=mLabel(m.id);
  const simulate=msg=>{if(msg)toast(msg[0],msg[1],'alert');loader(['Lecture de votre CV…','Extraction des compétences…','Repérage des compétences transférables…','Comparaison avec 24 offres…'],()=>{S.ai=null;S.diagDate=today();save();go('resultats');toast('Diagnostic terminé (simulation)','Score global : '+Math.min(99,78+KEYS.filter(has).length*4)+'/100','spark')})};
  if(pv==='demo')return simulate();
  if(pv==='claude'&&!CAP.sample)return simulate(['Claude indisponible ici','Analyse simulée utilisée']);
@@ -705,6 +818,6 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
 render();
 }
 </script>
-<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js")});</script>
 </body>
 </html>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js")});</script>
