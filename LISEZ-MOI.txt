@@ -1,0 +1,21 @@
+PASS-IA — Application web progressive (PWA)
+
+Contenu du pack
+- index.html : le site complet (prototype interactif, données fictives de démonstration)
+- manifest.webmanifest : nom, couleurs et icônes de l'application
+- sw.js : service worker (fonctionnement hors ligne après la première visite)
+- icon-192.png, icon-512.png, apple-touch-icon.png : icônes
+
+Mettre en ligne (2 minutes)
+1. Décompressez ce dossier.
+2. Sans IA : déposez le dossier sur https://app.netlify.com/drop (ou GitHub Pages).
+   Avec l'analyse Mistral : déployez avec Git ou la commande « netlify deploy --prod » (voir MISTRAL-LISEZ-MOI.txt), car Netlify Drop n'exécute pas les fonctions serveur.
+3. Ouvrez l'adresse https obtenue.
+
+Installer
+- Ordinateur (Chrome, Edge) : icône « Installer » dans la barre d'adresse, ou bouton « Installer » du site.
+- Android : menu ⋮ > Installer l'application.
+- iPhone / iPad (Safari) : Partager > Sur l'écran d'accueil.
+
+Analyse de CV avec Mistral AI : voir le fichier MISTRAL-LISEZ-MOI.txt (fonction serveur netlify/functions/analyse.mjs, clé API à placer dans la variable MISTRAL_API_KEY).
+Un service worker ne fonctionne pas en ouvrant index.html directement depuis le disque : il faut une adresse https (ou localhost).

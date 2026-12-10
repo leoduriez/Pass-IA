@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PASS-IA</title>
+<meta name="claude:search" content="Prototype web interactif de PASS-IA, une plateforme qui met en relation des profils juniors de la tech et des entreprises grâce à un matching par compétences. On y navigue comme sur un vrai site : diagnostic de CV, offres filtrables avec score de compatibilité expliqué, candidature, formations, et espace recruteur pour publier une offre et consulter des candidats. Interface SaaS claire en bleu marine, rouge vif et violet, typographie Manrope, proche d'un job board ou d'un outil RH.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FAF9FF"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PASS-IA">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: affirmé et rassurant, charte « Horizon » de PASS-IA
+   IDEA: le "passeport de compétences" : maîtrisé (marine), transférable (violet), à acquérir (rouge), toujours libellé
+   PICTURE: jauges de compatibilité et barres de compétences, vivantes et calculées
+   COLOUR and TYPE: fond #FAF9FF, marine #0B1740, violet #6C43E8 (IA), rouge #E51F3B (actions) ; Manrope 400–800
+   LAYOUT: site public en bandes pleine largeur (1200px), application avec barre latérale (onglets en bas sur mobile) */
+:root{color-scheme:light;
+--bg:#FAF9FF;--card:#FAF9FF;--ink:#0B1740;--mut:rgba(11,23,64,.72);
+--bd:rgba(11,23,64,.15);--navy:#0B1740;--navy2:rgba(255,255,255,.08);--vio:#6C43E8;--vio2:#6C43E8;--vioT:#6C43E8;
+--vs:#EBE7FF;--gr:#0B1740;--gs:rgba(11,23,64,.08);--gt:#0B1740;
+--red:#E51F3B;--or:#E51F3B;--os:rgba(229,31,59,.12);--ot:#0B1740;--lav:#EBE7FF;--sub:#EBE7FF;
+--sh:0 8px 24px rgba(11,23,64,.06)}
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(38px,3.6vw,46px);line-height:1.02;letter-spacing:-.055em;font-weight:800}h2{font-size:clamp(20px,1.8vw,25px);line-height:1.1;letter-spacing:-.04em;font-weight:800}h3{font-size:18px;line-height:1.3;font-weight:800;letter-spacing:-.02em}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--vioT)}:focus-visible{outline:3px solid #FFB000;outline-offset:3px;border-radius:6px}
+.over{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.i{flex:none;vertical-align:middle}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 16px;border-radius:10px;border:1.5px solid transparent;font-weight:800;font-size:13px;letter-spacing:.01em;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .12s,box-shadow .12s;white-space:nowrap}
+.btn:disabled{cursor:not-allowed;background:rgba(11,23,64,.08)!important;color:rgba(11,23,64,.6)!important;border-color:transparent!important;box-shadow:none!important;transform:none!important}
+.bp{background:var(--red);color:#fff;min-height:52px;padding:16px 24px;box-shadow:7px 7px 0 var(--vio);margin:0 7px 7px 0}.bp:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--vio)}.bp:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--vio)}
+.bs{background:transparent;color:var(--ink);border-color:var(--ink)}.bs:hover{background:var(--vs)}.bs:active{background:#EBE7FF}
+.bg{background:transparent;color:var(--ink)}.bg:hover{background:var(--sub)}.bg:active{background:#EBE7FF}
+.bi{background:#fff;color:#0B1740;box-shadow:5px 5px 0 var(--red);margin:0 5px 5px 0}.bi:hover{background:#EBE7FF}.bi:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--red)}.bok{background:var(--gs);color:var(--gt)}
+.blg{min-height:52px;padding:16px 24px;font-size:13px}.bw{width:100%}
+.card{background:#FAF9FF;border:1px solid rgba(11,23,64,.15);border-radius:22px;padding:24px;box-shadow:var(--sh)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:700;line-height:18px;white-space:nowrap;border:0}
+.cv{background:var(--vs);color:var(--vioT)}.cg{background:var(--gs);color:var(--gt)}.co{background:var(--os);color:var(--ot)}.cn{background:var(--sub);color:var(--mut)}.cd{background:var(--navy);color:#fff}.cg{font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tile{display:grid;place-items:center;flex:none;border-radius:12px}
+.t-v{background:var(--vs);color:var(--vioT)}.t-g{background:var(--gs);color:var(--gt)}.t-o{background:var(--os);color:var(--ot)}.t-n{background:var(--sub);color:var(--mut)}.t-d{background:var(--navy);color:#fff}.t-r{background:var(--os);color:var(--ot)}
+.av{display:grid;place-items:center;border-radius:50%;background:var(--vs);color:var(--vioT);font-weight:600;flex:none}
+.bar{height:8px;border-radius:9px;background:var(--sub);overflow:hidden;flex:1}.bar>i{display:block;height:100%;border-radius:9px;background:var(--vio);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar.g>i{background:var(--navy)}.bar.o>i{background:var(--red)}
+.ring{position:relative;display:grid;place-items:center;flex:none}.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}.ring b{position:relative;font-weight:700;letter-spacing:-.02em;line-height:1}.ring small{position:relative;display:block;font-size:11px;color:var(--mut);font-weight:500;margin-top:2px}
+.row{display:flex;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:16px}.sp{justify-content:space-between}.wrap{flex-wrap:wrap}
+.grid{display:grid;gap:24px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.gside{grid-template-columns:minmax(0,1fr) 360px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.gside{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.field{display:flex;flex-direction:column;gap:8px}.field label,.lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.in{width:100%;min-height:44px;padding:12px 16px;border-radius:12px;border:1px solid rgba(11,23,64,.15);background:#FAF9FF;font-size:16px}
+.in:focus{outline:none;border-color:var(--vio);box-shadow:0 0 0 3px #EBE7FF}.in:focus-visible{outline:3px solid #FFB000;outline-offset:3px}.in.err{border-color:#E51F3B}.errm:not(:empty)::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#E51F3B;margin-right:8px;vertical-align:middle}
+textarea.in{min-height:110px;resize:vertical;line-height:1.5}.errm{color:var(--ink);font-weight:700;font-size:12px;min-height:0}
+.seg{display:flex;padding:4px;border-radius:10px;background:var(--sub);gap:4px}.seg button{flex:1;min-height:38px;border:0;border-radius:8px;background:none;font-weight:500;color:var(--mut);cursor:pointer}
+.seg button:disabled{opacity:.45;cursor:not-allowed}.seg button[aria-pressed=true]{background:var(--card);color:var(--vioT);font-weight:600;box-shadow:var(--sh)}
+.toggle{position:relative;width:44px;height:26px;border-radius:13px;background:var(--bd);border:0;cursor:pointer;flex:none}.toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}.toggle[aria-pressed=true]{background:var(--vio)}.toggle[aria-pressed=true]::after{left:21px}
+.empty{padding:48px 24px;text-align:center;border:1px dashed var(--bd);border-radius:16px;color:var(--mut)}
+</style>
+</head>
+<body>
+<style>
+.pub-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.pub-nav .in-w{max-width:1400px;margin:auto;display:flex;align-items:center;gap:24px;padding:14px max(4vw,16px)}
+.logo{display:inline-flex;align-items:center;gap:16px;white-space:nowrap;flex:none;font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--ink);text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+.logo .mk{width:48px;height:48px;border-radius:6px;background:var(--red);color:#fff;display:grid;place-items:center;box-shadow:5px 5px 0 var(--vio);margin:0 5px 5px 0;flex:none}@media(max-width:860px){.logo .mk{width:42px;height:42px}}
+.nl{display:flex;gap:4px;margin-inline:auto}.nl button{white-space:nowrap;border:0;background:none;padding:12px 12px;border-radius:8px;font-weight:700;color:var(--mut);cursor:pointer;min-height:44px}.nl button:hover{color:var(--ink);background:var(--sub)}.nl button.on{color:var(--vioT);font-weight:600}
+.burger{display:none}.burger-only{display:none}.inst{margin-left:auto}@media(max-width:1180px){.inst{margin-left:auto}.burger{margin-left:0!important}}@media(max-width:420px){.inst-l{display:none}}
+@media(max-width:1180px){.nl.open .burger-only{display:block}.nl{display:none}.nl.open{display:flex;position:absolute;top:64px;left:0;right:0;flex-direction:column;background:var(--card);padding:12px 16px;border-bottom:1px solid var(--bd)}.burger{display:inline-flex;margin-left:auto}.pub-nav .act{display:none}}
+.band{padding:clamp(48px,7vw,120px) max(5vw,16px)}.inner{max-width:1200px;margin:auto}
+.hero{background:var(--bg)}.hero .inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+.hero h1{font-size:clamp(46px,6.2vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:800;text-wrap:balance}.big2{font-size:clamp(38px,4.6vw,62px)!important;line-height:1.02!important;letter-spacing:-.055em!important}
+.lead{font-size:clamp(16px,1.5vw,20px);font-weight:500;color:var(--mut);max-width:560px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:16px}.who button{text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:22px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);transition:border-color .15s,transform .15s}
+.who button:hover{border-color:var(--vio);transform:translateY(-2px)}.who button.main{border:2px solid var(--ink);box-shadow:7px 7px 0 var(--vio)}
+.pv{position:relative;min-height:470px}.pv .card{position:absolute}.pv .c1{left:0;top:10px;width:min(440px,92%);box-shadow:10px 10px 0 var(--vio);border-color:var(--ink)}.pv .c2{right:0;bottom:0;width:min(330px,80%);padding:16px;box-shadow:7px 7px 0 var(--red);border-color:var(--ink)}
+@media(max-width:900px){.hero .inner{grid-template-columns:minmax(0,1fr)}.pv{min-height:440px}}@media(max-width:520px){.who{grid-template-columns:1fr}}
+.steps .card{background:var(--sub);border:0;box-shadow:none;padding:32px}.num{font-size:34px;font-weight:800;letter-spacing:-.05em;color:var(--vio)}
+.aud{border-radius:22px;padding:clamp(24px,4vw,40px);display:flex;flex-direction:column;gap:16px}.aud.a1{background:var(--vs)}.aud.a2{background:var(--navy);color:#fff}
+.li{display:flex;gap:12px;align-items:flex-start}.li .i{margin-top:2px}
+.foot{background:var(--navy);color:#EBE7FF;padding:28px max(5vw,16px)}.foot .inner{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+</style>
+<style>
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;padding:24px 16px;background:var(--card);border-right:1px solid var(--bd)}
+.side.ent{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nav{display:flex;flex-direction:column;gap:4px}.nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:12px 12px;border:0;border-radius:12px;background:none;color:var(--mut);font-weight:700;cursor:pointer;text-align:left}
+.nav button:hover{background:var(--sub);color:var(--ink)}.nav button.on{background:var(--navy);color:#fff;font-weight:800}
+.side.ent .nav button{color:#EBE7FF}.side.ent .nav button:hover{background:var(--navy2);color:#fff}.side.ent .nav button.on{background:#EBE7FF;color:#0B1740}
+.main{padding:32px clamp(16px,3vw,48px) 80px;display:flex;flex-direction:column;gap:24px;max-width:1248px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ib{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;cursor:pointer}.ib .dot{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--or);border:2px solid var(--card)}
+.pop{position:absolute;right:0;top:52px;width:320px;z-index:30;padding:8px}.pop .it{display:flex;gap:12px;padding:12px;border-radius:10px}.pop .it:hover{background:var(--sub)}
+.tabbar{display:none}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{display:none}.main{padding-bottom:120px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;background:var(--card);border-top:1px solid var(--bd);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;font-size:11px;font-weight:500;color:var(--mut);min-height:52px;cursor:pointer}.tabbar button.on{color:var(--vioT)}
+.mtop{display:flex!important}}
+.mtop{display:none;align-items:center;justify-content:space-between}
+.hl{background:var(--navy);color:#fff;border:0;box-shadow:10px 10px 0 var(--vio)!important}.hl .mut{color:#EBE7FF}
+.crumb{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:500;color:var(--mut)}.crumb button{border:0;background:none;color:var(--vioT);font-weight:500;cursor:pointer;padding:0}
+.item{display:flex;gap:16px;align-items:center;padding:16px;border-radius:12px;background:var(--sub);border:0;width:100%;text-align:left;cursor:pointer;color:inherit}.item:hover{outline:1px solid var(--vio)}
+.offer{display:flex;gap:24px;align-items:center;cursor:pointer;transition:border-color .15s,transform .15s}.offer:hover{border-color:var(--vio);transform:translateY(-1px)}.offer.sel{border:2px solid var(--ink);box-shadow:7px 7px 0 var(--vio)}
+@media(max-width:640px){.offer{flex-wrap:wrap}.offer .rg{flex-direction:row!important}}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--mut);font-size:14px}.meta span{display:inline-flex;gap:8px;align-items:center}
+.dz{border:2px dashed var(--vio);background:var(--vs);border-radius:22px;padding:32px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;transition:background .15s}.dz.over{background:#EBE7FF}
+.stepper{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stepper .d{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:1px solid var(--bd);color:var(--mut)}
+.stepper .d.ok{background:var(--navy);border-color:var(--navy);color:#fff}.stepper .d.cur{background:var(--red);border-color:var(--red);color:#fff}.stepper hr{width:32px;border:0;height:2px;background:var(--bd);margin:0}.stepper hr.ok{background:var(--navy)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{font-size:12px;font-weight:500;color:var(--mut);text-align:left;padding:12px 24px;background:var(--sub)}.tbl td{padding:16px 24px;border-top:1px solid var(--bd)}.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--sub)}
+.dark{background:var(--navy);color:#fff;border:0}.dark h1,.dark h2,.dark h3{color:#fff}.dark .mut{color:#EBE7FF}.dk2{background:var(--navy2);border-radius:16px;padding:16px}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}@media(max-width:900px){.tl{grid-template-columns:1fr 1fr}}@media(max-width:520px){.tl{grid-template-columns:1fr}}
+.mask{filter:blur(5px);user-select:none}
+</style>
+<style>
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(11,23,64,.55);display:grid;place-items:center;padding:16px;animation:fd .2s}
+.modal{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--card);border-radius:22px;border:1.5px solid var(--ink);padding:32px;display:flex;flex-direction:column;gap:16px;box-shadow:0 30px 80px rgba(11,23,64,.3)}
+.toasts{position:fixed;z-index:70;right:20px;bottom:72px;display:flex;flex-direction:column;gap:12px;max-width:calc(100vw - 40px)}
+.toast{display:flex;gap:12px;align-items:flex-start;background:#0B1740;border-left:4px solid var(--red);color:#fff;padding:16px 16px;border-radius:12px;box-shadow:0 14px 40px rgba(11,23,64,.25);width:360px;max-width:100%;animation:up .25s}
+@media(max-width:860px){.toasts{bottom:140px;right:12px;left:12px}.toast{width:auto}}
+.loader{position:fixed;inset:0;z-index:65;background:color-mix(in srgb,var(--bg) 88%,transparent);display:grid;place-items:center;padding:16px}
+.demo{position:fixed;right:16px;bottom:16px;z-index:40}.demo>button{box-shadow:0 8px 24px rgba(11,23,64,.18)}
+.demo .menu{position:absolute;right:0;bottom:54px;width:290px;max-height:70vh;overflow:auto;padding:12px}
+.demo .menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}.demo .menu button:hover{background:var(--sub)}
+@media(max-width:860px){.demo{bottom:84px;right:10px}}
+@keyframes fd{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+</style>
+<div id="app"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="layer"></div>
+<div class="demo" id="demo"></div>
+<script id="app-js">
+{
+const P={dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',cpu:'<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/>',home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',layout:'<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',spark:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4"/><path d="M21 5h-4"/>',upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',brief:'<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',grad:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',users:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/>',pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',check:'<path d="M20 6 9 17l-5-5"/>',cc:'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',plus:'<path d="M12 5v14"/><path d="M5 12h14"/>',ar:'<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',al:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',cr:'<path d="m9 6 6 6-6 6"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',trend:'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',bld:'<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',rep:'<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',play:'<polygon points="6 3 20 12 6 21 6 3"/>',menu:'<line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',bm:'<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',refresh:'<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-10 6L2 7"/>',phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>'};
+const ic=(n,s=20)=>`<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=['','Débutant','Intermédiaire','Avancé'];
+
+/* ---------- Données de démonstration ---------- */
+const OFFERS=[
+{id:'ts',t:'Développeur Front-end junior',co:'Tech Solutions',ini:'TS',tone:'g',city:'Paris',ct:'CDI',job:'Front-end',days:2,base:92,sal:'36 – 40 k€ brut annuel',remote:'2 jours de télétravail',
+ need:['HTML','CSS','JavaScript','React','Git','TypeScript','Tests unitaires'],miss:['TypeScript','Tests unitaires'],transf:['Méthodes agiles (via l’alternance)','Recueil du besoin (relation client)'],
+ desc:'Au sein d’une équipe produit de 8 personnes, vous développez les interfaces d’une plateforme SaaS utilisée par 40 000 professionnels. Un développeur senior vous accompagne comme référent.',
+ missions:['Développer des composants React réutilisables','Intégrer les maquettes de façon responsive et accessible','Participer aux revues de code et aux rituels agiles','Écrire des tests unitaires sur les nouvelles fonctionnalités'],
+ why:['React utilisé pendant 2 ans en alternance','Accessibilité prouvée par la certification Opquast','Habitude des rituels agiles et des revues de code','Diplôme non exigé : l’offre est évaluée sur les compétences']},
+{id:'df',t:'Développeur Full-stack junior',co:'Digital Factory',ini:'DF',tone:'v',city:'Lyon',ct:'Alternance',job:'Full-stack',days:4,base:85,sal:'Rémunération alternance + prime',remote:'1 jour de télétravail',
+ need:['JavaScript','React','SQL','Git','Node.js'],miss:['Node.js'],transf:['Organisation du travail en sprint','Communication avec les équipes métier'],
+ desc:'Rejoignez l’équipe produit pour développer de nouvelles fonctionnalités, du front React aux API Node.js, avec une tutrice dédiée pendant toute l’alternance.',
+ missions:['Créer des écrans React connectés à une API','Écrire des requêtes SQL et des routes Node.js','Participer aux démonstrations de fin de sprint'],
+ why:['Base JavaScript et React solide','SQL pratiqué sur des projets PHP','Node.js absent du profil : formation proposée en interne']},
+{id:'in',t:'Développeur Web',co:'Innovatech',ini:'IN',tone:'o',city:'Lille',ct:'Stage',job:'Web',days:7,base:78,sal:'Gratification légale',remote:'Sur site',
+ need:['PHP','SQL','HTML','Symfony','Docker'],miss:['Symfony','Docker'],transf:['Maintenance de sites existants'],
+ desc:'Stage de 6 mois pour faire évoluer des applications métier en PHP au sein d’une équipe de 5 développeurs.',
+ missions:['Corriger et faire évoluer des fonctionnalités PHP','Optimiser des requêtes SQL','Découvrir Symfony et Docker avec l’équipe'],
+ why:['PHP et SQL déjà pratiqués en alternance','Symfony et Docker à découvrir']},
+{id:'dsa',t:'Développeuse React junior',co:'DataSanté',ini:'DS',tone:'v',city:'Lille',ct:'CDI',job:'Front-end',days:9,base:80,sal:'34 – 38 k€ brut annuel',remote:'3 jours de télétravail',
+ need:['React','JavaScript','CSS','TypeScript','Tests unitaires'],miss:['TypeScript','Tests unitaires'],transf:['Rigueur qualité (Opquast) → recette'],
+ desc:'Développement d’un tableau de bord pour des équipes de soins, avec une forte exigence d’accessibilité.',
+ missions:['Développer des vues de données en React','Garantir l’accessibilité des interfaces','Tester les composants critiques'],
+ why:['Accessibilité : point fort du profil','TypeScript et tests à acquérir']},
+{id:'an',t:'Intégrateur web junior',co:'Agence Nova',ini:'AN',tone:'n',city:'Nantes',ct:'CDD',job:'Web',days:14,base:74,sal:'28 – 30 k€ brut annuel',remote:'Sur site',
+ need:['HTML','CSS','JavaScript','WordPress'],miss:['WordPress'],transf:['Échanges avec les clients de l’agence'],
+ desc:'CDD de 12 mois pour intégrer des sites vitrines et des landing pages pour les clients de l’agence.',
+ missions:['Intégrer des maquettes en HTML/CSS','Créer des thèmes WordPress','Optimiser les performances'],
+ why:['Intégration HTML/CSS avancée','WordPress à apprendre']},
+{id:'nl',t:'Développeur web et IA générative',co:'NeoLearn',ini:'NL',tone:'o',city:'Télétravail',ct:'Alternance',job:'IA',days:3,base:68,sal:'Rémunération alternance',remote:'100 % télétravail',
+ need:['JavaScript','React','Node.js','Outils d’IA'],miss:['Node.js','Outils d’IA'],transf:['Curiosité et autoformation'],
+ desc:'Concevoir des fonctionnalités pédagogiques qui s’appuient sur des modèles d’IA générative, avec une attention forte à l’éthique.',
+ missions:['Intégrer des appels d’API d’IA dans une application React','Évaluer la qualité des réponses générées','Documenter les bonnes pratiques'],
+ why:['Bases front-end solides','Node.js et outils d’IA à acquérir']}];
+const COURSES=[
+{id:'ts',t:'TypeScript pour développeurs JavaScript',h:'6 h',k:'book',tone:'v',skill:'TypeScript',d:'Typage, interfaces, migration progressive d’un projet React.',parts:['Types de base','Interfaces et génériques','Typer un composant React','Migrer un projet existant']},
+{id:'jest',t:'Tests unitaires avec Jest',h:'4 h',k:'cc',tone:'g',skill:'Tests unitaires',d:'Écrire des tests utiles et les intégrer à son flux de travail.',parts:['Premiers tests','Mocks et données','Tester des composants','Intégration continue']},
+{id:'node',t:'Node.js : créer une API REST',h:'8 h',k:'layout',tone:'v',skill:'Node.js',d:'Routes, middleware, base de données : une API complète pas à pas.',parts:['Serveur Express','Routes et validation','Connexion SQL','Déploiement']},
+{id:'ia',t:'Initiation aux outils d’IA pour développeurs',h:'3 h',k:'spark',tone:'o',skill:'Outils d’IA',d:'Assistants de code, génération de tests, documentation : usages, limites et vérification.',parts:['Panorama des outils','Bien formuler une demande','Relire et vérifier','Sécurité et données']}];
+const CANDS=[
+{id:'am',n:'Alexandre Martin',ini:'AM',role:'Développeur Full-stack junior',city:'Région lyonnaise',avail:'Disponible en janvier 2027',sk:{JavaScript:3,React:2,'Node.js':2,SQL:2,Git:2,'Travail en équipe':2},
+ soft:['Relation utilisateur','Travail en équipe','Gestion du stress','Curiosité technique','Organisation'],bio:'Diplômé d’un bachelor en développement web, je conçois des applications complètes, de l’interface React aux API Node.js. J’aime comprendre le besoin des utilisateurs avant d’écrire la première ligne de code.',
+ exps:[['Développeur full-stack (projet de fin d’études)','Bachelor B3 · 2026 · 4 mois','API REST Node.js, interface React, base PostgreSQL, déploiement cloud.'],['Développeur web en stage','Start-up e-commerce · Lyon · 2025 · 3 mois','Fonctionnalités panier en JavaScript, optimisation SQL, revues de code.'],['Conseiller support (job étudiant)','Opérateur télécom · 2022 – 2024','Diagnostic d’incidents, relation client, travail sous pression.']],
+ forms:[['grad','Bachelor Concepteur développeur d’applications','2026'],['award','Certification AWS Cloud Practitioner','2025']],transf:['Support client → diagnostic d’incidents','Club sportif → organisation, priorisation'],grow:['Docker et déploiement continu','Tests d’intégration'],pot:[['Vitesse d’apprentissage',88],['Polyvalence technique',80],['Appétence pour l’IA',72]]},
+{id:'lm',n:'Léa Moreau',ini:'LM',role:'Développeuse web',city:'Lyon',avail:'Disponible immédiatement',sk:{JavaScript:2,React:2,'Node.js':2,MongoDB:2,'Travail en équipe':2,CSS:2},
+ soft:['Autonomie','Travail en équipe','Communication'],bio:'Développeuse web formée en école puis en freelance, j’ai réalisé plusieurs applications React et Node.js pour de petites associations.',
+ exps:[['Développeuse freelance','Associations lyonnaises · 2025 – 2026','Sites et outils internes en React et Node.js.']],forms:[['grad','Titre RNCP Développeur web','2025']],transf:['Gestion de projets clients → recueil du besoin'],grow:['SQL relationnel','Docker'],pot:[['Vitesse d’apprentissage',84],['Polyvalence technique',76],['Appétence pour l’IA',70]]},
+{id:'yh',n:'Yanis Haddad',ini:'YH',role:'Développeur PHP / JavaScript',city:'Grenoble',avail:'Disponible en février 2027',sk:{PHP:3,JavaScript:2,SQL:2,Symfony:1,'Travail en équipe':2},
+ soft:['Rigueur','Travail en équipe','Résolution de problèmes'],bio:'Trois ans de PHP en alternance dans une ESN, je souhaite évoluer vers des projets JavaScript modernes.',
+ exps:[['Développeur PHP en alternance','ESN grenobloise · 2023 – 2026','Maintenance d’applications métier, requêtes SQL complexes.']],forms:[['grad','BUT Informatique','2026']],transf:['Maintenance applicative → qualité du code'],grow:['React','Node.js'],pot:[['Vitesse d’apprentissage',78],['Polyvalence technique',74],['Appétence pour l’IA',65]]},
+{id:'nb',n:'Nora Belkacem',ini:'NB',role:'En reconversion · ex-technicienne réseau',city:'Villeurbanne',avail:'Disponible immédiatement',sk:{JavaScript:1,Linux:3,SQL:2,'Travail en équipe':3},
+ soft:['Gestion du stress','Pédagogie','Travail en équipe'],bio:'Après 6 ans comme technicienne réseau, je me forme au développement web. Mon expérience terrain m’apporte rigueur et sens du service.',
+ exps:[['Technicienne réseau','Opérateur télécom · 2019 – 2025','Interventions, supervision, astreintes, formation de collègues.']],forms:[['grad','Formation développeur web (reconversion)','2026']],transf:['Supervision réseau → diagnostic et débogage','Formation de collègues → documentation'],grow:['React','JavaScript avancé'],pot:[['Vitesse d’apprentissage',86],['Polyvalence technique',70],['Appétence pour l’IA',68]]}];
+const ENT0=[
+{id:'fs',t:'Développeur Full-stack junior',ct:'Alternance',city:'Lyon',st:'Active',date:'02/12/2026',dip:false,sk:[['JavaScript',2,1],['React',2,1],['Node.js',1,0],['SQL',2,0],['Travail en équipe',2,1],['Docker',1,0]]},
+{id:'fe',t:'Développeur Front-end junior',ct:'CDI',city:'Lyon',st:'Active',date:'25/11/2026',dip:false,sk:[['JavaScript',2,1],['React',2,1],['CSS',2,1],['TypeScript',1,0]]},
+{id:'sup',t:'Technicien support IT junior',ct:'CDD',city:'Villeurbanne',st:'Brouillon',date:'—',dip:false,sk:[['Linux',2,1],['Travail en équipe',2,1],['SQL',1,0]]}];
+const ON_CLAUDE=!!(window.claude&&window.claude.use);
+const MODELS=[{id:'demo',p:'demo',n:'Mode démo (simulation)',d:'Résultats d’exemple, aucune donnée envoyée'},
+{id:'mistral-small-latest',p:'mistral',n:'Mistral Small',d:'Rapide et économe'},{id:'mistral-medium-latest',p:'mistral',n:'Mistral Medium',d:'Équilibré'},{id:'mistral-large-latest',p:'mistral',n:'Mistral Large',d:'Analyse la plus approfondie'},
+{id:'claude-haiku-5-5',p:'claude',n:'Claude Haiku 5.5',d:'Rapide et économe'},{id:'claude-sonnet-5-5',p:'claude',n:'Claude Sonnet 5.5',d:'Équilibré'},{id:'claude-opus-5-5',p:'claude',n:'Claude Opus 5.5',d:'Analyse la plus approfondie'}];
+const prov=id=>(MODELS.find(m=>m.id===id)||{p:'demo'}).p;
+const mLabel=id=>(MODELS.find(m=>m.id===id)||{n:id}).n;
+const DEF_PROMPT='Tu es un conseiller en recrutement spécialisé dans les profils juniors de la tech (développement, IT, systèmes d’information). Analyse le CV en te fondant sur les compétences réelles et transférables, et non sur les intitulés de diplôme ou les mots-clés. Évalue chaque compétence technique sur 3 niveaux (1 débutant, 2 intermédiaire, 3 avancé) en t’appuyant sur des preuves tirées du CV. Repère les compétences transférables issues d’expériences non techniques (jobs étudiants, associations, reconversion). Sois bienveillant, précis et concret.';
+const SAMPLE_CV=`Sarah Lemoine — Développeuse web junior — Lille
+FORMATION
+2023-2026 : Bachelor Développeur web et web mobile (B3), en alternance.
+2025 : Certification Opquast – Maîtrise de la qualité en projet web.
+2024 : MOOC SecNumacadémie (ANSSI).
+EXPÉRIENCES
+Sept. 2024 – août 2026 : Développeuse web en alternance, Agence Pixel (Lille). Intégration de maquettes en HTML/CSS responsive et accessible, création de composants React, maintenance de sites PHP/MySQL, participation aux rituels agiles (daily, rétrospectives), échanges directs avec les clients.
+2023 (3 mois) : Stagiaire intégratrice web, service communication d’une collectivité. Refonte de 12 pages en HTML/CSS accessibles, travail en autonomie, recueil des besoins auprès des équipes métier.
+2021 – 2023 : Animatrice bénévole dans une association de quartier : organisation d’ateliers numériques, gestion d’un petit budget, prise de parole en public.
+COMPÉTENCES
+HTML, CSS, JavaScript, React, PHP, SQL (MySQL), Git, Figma (bases), accessibilité RGAA, méthodes agiles.
+LANGUES : anglais B2.`;
+const FORMAT=`Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de cette forme :
+{"profil":"intitulé du profil, 7 mots maximum","resume":"2 phrases","score":nombre de 0 à 100 (employabilité sur des postes juniors tech),
+"techniques":[{"nom":"...","niveau":1,"preuve":"..."}],
+"transversales":[{"nom":"...","preuve":"..."}],
+"transferables":[{"de":"expérience d’origine","vers":"compétence utile en entreprise tech"}],
+"points_forts":[{"titre":"...","detail":"..."}],
+"a_developper":[{"nom":"...","raison":"..."}],
+"metiers":[{"titre":"...","compatibilite":nombre de 0 à 100}],
+"recommandations":["action concrète"]}
+Au plus : 10 techniques, 6 transversales, 4 transférables, 3 points forts, 4 à développer, 4 métiers, 3 recommandations. Écris en français.`;
+const DEF=()=>({role:null,name:'Sarah Lemoine',email:'sarah.lemoine@email.fr',cv:{n:'CV_Sarah_Lemoine_2026.pdf',s:'248 Ko'},diagDate:'3 décembre 2026',
+ skills:{HTML:3,CSS:3,JavaScript:2,React:2,PHP:2,SQL:2,Git:2},soft:['Travail en équipe','Autonomie','Résolution de problèmes','Adaptabilité'],
+ exps:[['Développeuse web en alternance','Agence Pixel · Lille · sept. 2024 – août 2026','Intégration de maquettes, composants React, maintenance de sites PHP, rituels agiles.'],['Stagiaire intégratrice web','Service communication d’une collectivité · 2023 · 3 mois','Refonte de pages en HTML/CSS accessibles, échanges avec les équipes métier.']],
+ forms:[['grad','Bachelor Développeur web et web mobile (B3)','En cours · obtention prévue en 2026'],['award','Certification Opquast – Qualité web','Obtenue en 2025'],['shield','MOOC SecNumacadémie (ANSSI)','Attestation de suivi · 2024']],
+ ai:null,cvText:SAMPLE_CV,model:{id:ON_CLAUDE?'claude-sonnet-5-5':'mistral-small-latest',depth:'medium',prompt:DEF_PROMPT,endpoint:'/api/analyse'},apps:{},saved:{},courses:{ts:0,jest:0,node:0,ia:2},filt:{q:'',job:'',city:'',ct:'',sort:'score'},
+ ent:ENT0.map(o=>({...o,sk:o.sk.map(s=>[...s])})),entSel:'fs',contact:{},short:{},notifRead:false});
+let S;try{S=JSON.parse(localStorage.getItem('passia-demo-v1'))}catch(e){}
+S=(!S||!S.skills)?DEF():Object.assign(DEF(),S);if(!S.model.endpoint)S.model.endpoint='/api/analyse';
+const save=()=>{try{localStorage.setItem('passia-demo-v1',JSON.stringify(S))}catch(e){}};
+const CAP={};
+const cu=n=>{try{return window.claude&&window.claude.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+['sample','downloads','desktop'].forEach(n=>cu(n).then(v=>{CAP[n]=v;if(n==='desktop'&&v&&v.app&&v.app.dock)v.app.dock.setIcon(iconCanvas(256).toDataURL('image/png')).catch(()=>{});const mc=document.getElementById('mcard');if(mc)mc.outerHTML=modelCard()}));
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e});
+function iconCanvas(sz){const c=document.createElement('canvas');c.width=c.height=sz;const x=c.getContext('2d');x.fillStyle='#E51F3B';x.fillRect(0,0,sz,sz);x.fillStyle='#6C43E8';x.fillRect(sz*.84,sz*.12,sz*.16,sz*.88);x.fillRect(sz*.12,sz*.84,sz*.88,sz*.16);x.fillStyle='#E51F3B';x.fillRect(0,0,sz*.84,sz*.84);x.save();x.translate(sz*.16,sz*.12);x.scale(sz*.6/24,sz*.6/24);x.strokeStyle='#fff';x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';['M8 17V4.5h5.2a4.2 4.2 0 0 1 0 8.4H8'].forEach(d=>x.stroke(new Path2D(d)));x.fillStyle='#fff';x.beginPath();x.arc(8,20.4,1.9,0,7);x.fill();x.restore();return c}
+const iconBlob=sz=>new Promise(r=>iconCanvas(sz).toBlob(r,'image/png'));
+const loadJS=src=>new Promise((res,rej)=>{if(document.querySelector('script[src="'+src+'"]'))return res();const t=document.createElement('script');t.src=src;t.onload=res;t.onerror=()=>rej(new Error('Bibliothèque indisponible'));document.head.append(t)});
+
+/* ---------- Calculs de matching ---------- */
+const has=k=>!!S.skills[k];
+const score=o=>{const got=o.miss.filter(has).length;return Math.min(98,Math.round(o.base+got*(100-o.base)/o.miss.length*.9))};
+const KEYS=['TypeScript','Tests unitaires','Node.js','Outils d’IA'];
+const globalScore=()=>Math.min(96,82+KEYS.filter(has).length*3);
+const toDev=()=>{const m={};OFFERS.forEach(o=>o.miss.forEach(k=>{if(!has(k))m[k]=(m[k]||0)+1}));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const cScore=(c,o)=>{let w=0,g=0;o.sk.forEach(([n,l,r])=>{const wt=r?2:1;w+=wt;g+=wt*Math.min(1,(c.sk[n]||0)/Math.max(1,l))});return w?Math.round(60+38*g/w):60};
+const entOffer=()=>S.ent.find(o=>o.id===S.entSel)||S.ent[0];
+const ranked=o=>CANDS.map(c=>({c,s:cScore(c,o)})).sort((a,b)=>b.s-a.s);
+const tone=p=>p>=85?'g':'v';
+
+/* ---------- Briques d'interface ---------- */
+const ring=(p,sz=76,col='var(--vio)',lbl,sub,o={})=>{const th=o.th||Math.max(6,Math.round(sz*.1)),r=(sz-th)/2,c=2*Math.PI*r;
+ return `<div class="ring" style="width:${sz}px;height:${sz}px" role="img" aria-label="${p} % de compatibilité"><svg width="${sz}" height="${sz}"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="${o.track||'var(--sub)'}" stroke-width="${th}"/><circle class="rg" cx="${sz/2}" cy="${sz/2}" r="${r}" stroke="${col}" stroke-width="${th}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c}" data-off="${c*(1-p/100)}"/></svg><div style="text-align:center"><b style="font-size:${Math.round(sz*.22)}px;${o.fg?'color:'+o.fg:''}">${lbl??p+' %'}</b>${sub?`<small style="${o.sfg?'color:'+o.sfg:''}">${sub}</small>`:''}</div></div>`};
+const bar=(p,cls='')=>`<div class="bar ${cls}"><i style="width:0" data-w="${p}%"></i></div>`;
+const tile=(k,t='v',s=40)=>`<span class="tile t-${t}" style="width:${s}px;height:${s}px">${ic(k,Math.round(s*.5))}</span>`;
+const coTile=(o,s=48)=>`<span class="tile t-${o.tone}" style="width:${s}px;height:${s}px;font-weight:700;font-size:${s>50?16:14}px">${o.ini}</span>`;
+const av=(t,s=40,st='')=>`<span class="av" style="width:${s}px;height:${s}px;font-size:${s>60?22:s>38?14:12}px;${st}">${t}</span>`;
+const chip=(t,c='cv')=>`<span class="chip ${c}">${esc(t)}</span>`;
+const lvChip=l=>chip(LV[l],l>=3?'cg':'cv');
+const PM='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17V4.5h5.2a4.2 4.2 0 0 1 0 8.4H8"/><circle cx="8" cy="20.4" r="1.9" fill="#fff" stroke="none"/></svg>';
+const logo=(dark)=>`<button type="button" class="logo" data-go="accueil" aria-label="PASS-IA, accueil" ${dark?'style="color:#fff"':''}><span class="mk">${PM}</span><span>PASS—IA</span></button>`;
+const head=(t,s,r='')=>`<div class="row sp" style="align-items:flex-start"><div><h3>${t}</h3>${s?`<p class="xs mut">${s}</p>`:''}</div>${r}</div>`;
+const link=(t,go)=>`<button class="btn bg" style="min-height:36px;padding:8px 8px;color:var(--vioT)" data-go="${go}">${t} ${ic('ar',16)}</button>`;
+
+/* ---------- Site public ---------- */
+function pubNav(){return `<header class="pub-nav"><div class="in-w">${logo()}
+<nav class="nl" id="nl"><button class="on" data-scroll="top">Accueil</button><button data-scroll="fonctionnement">Fonctionnement</button><button data-scroll="candidats">Pour les candidats</button><button data-scroll="entreprises">Pour les entreprises</button><button class="burger-only" data-act="install">Installer l’application</button></nav>
+<button class="btn bs inst" data-act="install">${ic('dl',18)}<span class="inst-l">Installer l’app</span></button><div class="row act"><button class="btn bg" data-go="connexion-candidat">Se connecter</button><button class="btn bp" data-go="connexion-candidat">Commencer gratuitement</button></div>
+<button class="btn bg burger" data-act="burger" aria-label="Menu">${ic('menu',22)}</button></div></header>`}
+function home(){return pubNav()+`
+<section class="band hero" id="top"><div class="inner">
+<div class="col" style="gap:24px"><span class="chip cv" style="align-self:flex-start;padding:8px 12px">${ic('spark',14)} Matching IA fondé sur les compétences réelles</span>
+<h1>Vos compétences ouvrent des portes.</h1>
+<p class="lead">PASS-IA vous aide à révéler votre potentiel, identifier vos compétences et trouver les opportunités professionnelles qui vous correspondent.</p>
+<div class="who"><button class="main" data-go="connexion-candidat"><span class="row sp">${tile('user','v',44)}${ic('ar')}</span><h3>Je suis candidat</h3><span class="sm mut">Analysez vos compétences et trouvez les offres qui vous correspondent.</span></button>
+<button data-go="connexion-entreprise"><span class="row sp">${tile('bld','d',44)}${ic('ar')}</span><h3>Je suis une entreprise</h3><span class="sm mut">Publiez vos offres et identifiez des profils juniors compatibles.</span></button></div>
+<div class="row wrap xs mut" style="gap:16px">${['Gratuit pour les candidats','Données protégées (RGPD)','Score de matching expliqué'].map(t=>`<span class="row" style="gap:8px;color:var(--gt)">${ic('cc',16)}<span class="mut">${t}</span></span>`).join('')}</div></div>
+<div class="pv" aria-hidden="true"><div class="card c1 col" style="gap:16px">${head('Diagnostic de compétences','Sarah L. · Développeuse web junior',chip('Analysé par l’IA'))}
+<div class="row" style="gap:24px">${ring(82,116,'var(--vio)',null,'compatibilité')}<div class="col" style="gap:12px;flex:1">${[['HTML',90,'g'],['CSS',85,'g'],['JavaScript',65,''],['React',60,'']].map(([n,p,c])=>`<div class="row"><span class="xs" style="width:72px;font-weight:500">${n}</span>${bar(p,c)}</div>`).join('')}</div></div>
+<div class="chips">${['Travail en équipe','Autonomie','Adaptabilité'].map(t=>chip(t,'cn')).join('')}</div></div>
+<div class="card c2 row">${coTile(OFFERS[0],44)}<div style="flex:1"><b class="sm">Développeur Front-end junior</b><p class="xs mut">Tech Solutions · Paris · CDI</p></div>${ring(92,54,'var(--gr)',null,null,{th:5})}</div></div>
+</div></section>
+<section class="band steps" id="fonctionnement" style="background:var(--card)"><div class="inner col" style="gap:48px;align-items:center">
+<div style="text-align:center" class="col"><span class="over" style="color:var(--red)">Fonctionnement</span><h2 class="big2">Trois étapes pour passer du diplôme aux compétences</h2></div>
+<div class="grid g3" style="width:100%">${[['spark','Analyse intelligente de vos compétences','Importez votre CV : l’IA repère vos compétences techniques, transversales et transférables, y compris celles acquises hors diplôme.'],['target','Identification des opportunités compatibles','Chaque offre reçoit un score de compatibilité expliqué : compétences maîtrisées, transférables et manquantes.'],['trend','Développement de vos compétences','Des formations ciblées pour combler l’écart avec les offres et préparer les métiers augmentés par l’IA.']].map((e,i)=>`<div class="card col" style="gap:16px"><div class="row sp">${tile(e[0],'v',48)}<span class="num">0${i+1}</span></div><h3>${e[1]}</h3><p class="sm mut">${e[2]}</p></div>`).join('')}</div></div></section>
+<section class="band" style="background:var(--card);padding-top:0"><div class="inner grid g2">
+<div class="aud a1" id="candidats"><span class="over" style="color:var(--red)">Pour les candidats</span><h2>Faites reconnaître ce que vous savez vraiment faire</h2>
+${['Diagnostic de compétences en quelques minutes','Offres classées par compatibilité, avec explications','Recommandations de formation personnalisées'].map(t=>`<div class="li" style="color:var(--vioT)">${ic('cc',18)}<span style="color:var(--ink)">${t}</span></div>`).join('')}
+<div><button class="btn bp" data-go="connexion-candidat">Créer mon profil ${ic('ar',18)}</button></div></div>
+<div class="aud a2" id="entreprises"><span class="over" style="color:#EBE7FF">Pour les entreprises</span><h2>Recrutez sur les compétences, pas sur les mots-clés</h2>
+${['Publication d’offre guidée par l’IA','Candidats juniors recommandés et classés','Profils consultés avec l’accord des candidats'].map(t=>`<div class="li" style="color:#EBE7FF">${ic('cc',18)}<span style="color:#fff">${t}</span></div>`).join('')}
+<div><button class="btn bi" data-go="connexion-entreprise">Publier une offre ${ic('ar',18)}</button></div></div></div></section>
+<footer class="foot"><div class="inner">${logo(true)}<span>Mentions légales · Confidentialité · Accessibilité · <button data-act="install" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font:inherit">Installer l’application</button></span><span>© 2026 PASS-IA · Projet DC Playoffs B3 · données fictives de démonstration</span></div></footer>`}
+
+function auth(kind){const c=kind==='cand';return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh" class="authg">
+<style>@media(max-width:860px){.authg{grid-template-columns:1fr!important}.authL{display:none!important}}</style>
+<div class="authL dark col" style="padding:48px;gap:32px;justify-content:space-between">${logo(true)}<div class="col" style="gap:24px"><span class="over" style="color:#EBE7FF">${c?'Espace candidat':'Espace entreprise'}</span>
+<h1 style="font-size:clamp(34px,4vw,52px);line-height:1.05;letter-spacing:-.03em">${c?'Révélez vos compétences, trouvez votre place.':'Trouvez les juniors qui ont vraiment les compétences.'}</h1>
+${(c?['Diagnostic IA de vos compétences','Offres classées par compatibilité','Vos données restent sous votre contrôle']:['Matching fondé sur les compétences réelles','Candidats juniors recommandés','Profils consultés avec consentement']).map(t=>`<div class="li" style="color:#EBE7FF">${ic('cc',18)}<span style="color:#fff">${t}</span></div>`).join('')}</div><span class="xs mut">Données fictives de démonstration</span></div>
+<div style="display:grid;place-items:center;padding:clamp(24px,5vw,64px)"><form class="col" id="f-auth" data-kind="${kind}" style="width:min(420px,100%);gap:16px" novalidate>
+<div class="mtop" style="margin-bottom:8px">${logo()}<button type="button" class="btn bg" data-go="accueil">${ic('al',18)} Accueil</button></div>
+<h1>${c?'Bon retour parmi nous':'Connexion recruteur'}</h1><p class="sm mut">${c?'Connectez-vous pour retrouver votre diagnostic et vos offres.':'Accédez à vos offres et aux candidats recommandés.'}</p>
+<div class="seg" role="group" aria-label="Mode"><button type="button" aria-pressed="true" data-act="authmode" data-m="in">Se connecter</button><button type="button" aria-pressed="false" data-act="authmode" data-m="up">Créer un compte</button></div>
+<div class="field" id="f-name" hidden><label for="a-name">${c?'Prénom et nom':'Entreprise'}</label><input class="in" id="a-name" value="${c?'Sarah Lemoine':'Digital Factory'}"></div>
+<div class="field"><label for="a-mail">${c?'Adresse e-mail':'E-mail professionnel'}</label><input class="in" id="a-mail" type="email" autocomplete="email" value="${c?'sarah.lemoine@email.fr':'c.durand@digitalfactory.fr'}"><span class="errm" id="e-mail"></span></div>
+<div class="field"><label for="a-pw">Mot de passe</label><input class="in" id="a-pw" type="password" autocomplete="current-password" value="demo2026"><span class="errm" id="e-pw"></span></div>
+<label class="row xs mut" id="f-cgu" hidden style="gap:8px"><input type="checkbox" id="a-cgu" checked style="width:18px;height:18px"> J’accepte les conditions d’utilisation et la politique de confidentialité</label>
+<button class="btn bp blg bw" type="submit" id="a-sub">Se connecter</button>
+<p class="xs mut" style="text-align:center">${c?'Vous recrutez ?':'Vous cherchez un emploi ?'} <button type="button" class="btn bg" style="min-height:0;padding:4px 4px;color:var(--vioT)" data-go="${c?'connexion-entreprise':'connexion-candidat'}">${c?'Espace entreprise':'Espace candidat'}</button></p></form></div></div>`}
+
+/* ---------- Gabarit application ---------- */
+const CNAV=[['tableau-de-bord','layout','Tableau de bord','Accueil'],['diagnostic','spark','Profil IA','Profil IA'],['offres','brief','Offres compatibles','Offres'],['formation','grad','Formation','Formation']];
+const ENAV=[['recruteur','layout','Tableau de bord','Accueil'],['publier','plus','Publier une offre','Publier'],['candidat-am','users','Candidats','Candidats']];
+function shell(kind,act,body){const c=kind==='cand',nav=c?CNAV:ENAV;
+ const side=`<aside class="side ${c?'':'ent'}"><div style="padding:0 8px">${logo(!c)}</div>
+ ${c?'':`<div class="row" style="background:var(--navy2);padding:12px;border-radius:12px">${coTile({ini:'DF',tone:'v'},36)}<div><b class="sm">Digital Factory</b><p class="xs" style="color:#EBE7FF">Espace recruteur</p></div></div>`}
+ <nav class="nav">${nav.map(n=>`<button class="${n[0]===act?'on':''}" data-go="${n[0]}" ${n[0]===act?'aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('')}</nav><div style="flex:1"></div><nav class="nav"><button data-act="install">${ic('dl')}Installer l’application</button></nav>
+ ${c?`<div style="background:var(--sub);border-radius:12px;padding:16px;gap:8px" class="col"><div class="row sp xs"><span class="mut">Profil complété</span><b style="color:var(--vioT)">${completion()} %</b></div>${bar(completion())}</div>`:''}
+ <div class="row" style="padding:0 4px">${av(c?'SL':'CD',36,c?'':'background:var(--vio);color:#fff')}<div style="flex:1"><b class="sm">${c?esc(S.name):'Camille Durand'}</b><p class="xs ${c?'mut':''}" ${c?'':'style="color:#EBE7FF"'}>${c?'Développeuse web junior':'Chargée de recrutement'}</p></div><button class="ib" style="width:36px;height:36px;border:0;background:none;color:inherit" data-act="logout" aria-label="Se déconnecter">${ic('out',18)}</button></div></aside>`;
+ const tab=`<nav class="tabbar">${nav.map(n=>`<button class="${n[0]===act?'on':''}" data-go="${n[0]}">${ic(n[1],22)}${n[3]}</button>`).join('')}<button data-act="logout">${ic('out',22)}Quitter</button></nav>`;
+ return `<div class="app">${side}<main class="main"><div class="mtop">${logo()}<div class="row" style="gap:8px"><button class="btn bs" data-act="install" style="min-height:40px;padding:8px 12px">${ic('dl',18)} Installer</button>${av(c?'SL':'CD',36)}</div></div>${body}</main></div>${tab}`}
+const completion=()=>Math.min(100,55+(S.cv?15:0)+Math.min(2,S.exps.length)*5+Math.min(3,S.forms.length)*3+(Object.keys(S.skills).length>=7?6:0));
+function topbar(t,s,right='',crumb=''){return `<div class="top"><div class="col" style="gap:4px">${crumb}<h1>${t}</h1>${s?`<p class="mut">${s}</p>`:''}</div><div class="row wrap">${right}</div></div>`}
+function bell(){const n=S.notifRead?0:3;return `<div style="position:relative"><button class="ib" data-act="bell" aria-label="Notifications" aria-expanded="false">${ic('bell',18)}${n?'<span class="dot"></span>':''}</button>
+<div class="card pop" id="pop" hidden>${[['spark','v','Nouvelle offre compatible à 80 %','DataSanté · Développeuse React junior','offre-dsa'],['eye','g','Votre profil a été consulté','Par Digital Factory · il y a 2 h','tableau-de-bord'],['book','o','Module recommandé','TypeScript : +8 % sur 2 offres','formation']].map(x=>`<button class="it" style="border:0;background:none;width:100%;text-align:left;cursor:pointer" data-go="${x[4]}">${tile(x[0],x[1],36)}<span><b class="sm">${x[2]}</b><br><span class="xs mut">${x[3]}</span></span></button>`).join('')}</div></div>`}
+
+/* ---------- Écrans candidat ---------- */
+function cDash(){const g=globalScore(),apps=Object.keys(S.apps),best=[...OFFERS].sort((a,b)=>score(b)-score(a)).slice(0,3),dev=toDev().slice(0,2);
+return shell('cand','tableau-de-bord',topbar(`Bonjour ${esc(S.name.split(' ')[0])},`,'Voici où en est votre recherche cette semaine.',bell()+av('SL',44))+`
+<div class="grid gside"><div class="card hl row wrap" style="gap:32px;padding:32px">${ring(g,132,'#fff',null,'compatibilité',{track:'rgba(255,255,255,.22)',fg:'#fff',sfg:'#EBE7FF'})}
+<div class="col" style="gap:12px;flex:1;min-width:240px"><span class="over" style="color:#EBE7FF">Synthèse IA</span><h2>Votre profil est compatible avec ${g} % des compétences recherchées dans les offres analysées.</h2>
+<div class="row wrap"><button class="btn bi" data-go="diagnostic">${ic('upload',18)} Analyser mon CV</button><button class="btn" style="color:#fff;background:rgba(255,255,255,.12)" data-go="offres">Voir mes offres</button></div></div></div>
+<div class="card col" style="gap:16px">${head(`Profil complété à ${completion()} %`,'Un profil complet améliore votre matching')}${bar(completion())}
+${[['Informations personnelles',1],['CV importé et analysé',!!S.cv],['Expériences professionnelles',S.exps.length>0],['Certifications',S.forms.length>=4]].map(([t,ok])=>`<div class="row sm" style="gap:12px;color:${ok?'var(--gt)':'var(--ot)'}">${ic(ok?'cc':'alert',18)}<span style="color:${ok?'var(--ink)':'var(--ot)'}">${t}</span></div>`).join('')}${link('Compléter mon profil','diagnostic')}</div></div>
+<div class="grid g4">${[['brief','v','Offres compatibles',OFFERS.filter(o=>score(o)>=70).length,'sur 24 offres analysées cette semaine'],['spark','g','Dernier diagnostic',Math.min(99,78+KEYS.filter(has).length*4)+'/100','Réalisé le '+S.diagDate],['send','o','Candidatures envoyées',apps.length,apps.length?'En attente de réponse':'Aucune pour le moment'],['eye','d','Vues de votre profil',12,'Par 7 entreprises ce mois-ci']].map(s=>`<div class="card col" style="gap:12px"><div class="row">${tile(s[0],s[1],40)}<span class="sm mut">${s[2]}</span></div><b style="font-size:28px;letter-spacing:-.02em">${s[3]}</b><span class="xs mut">${s[4]}</span></div>`).join('')}</div>
+<div class="grid g2"><div class="card col" style="gap:16px">${head('Compétences principales','Issues de votre dernier diagnostic',link('Voir le diagnostic','resultats'))}
+${Object.entries(S.skills).slice(0,6).map(([n,l])=>`<div class="row" style="gap:16px"><span class="sm" style="width:110px;font-weight:500">${esc(n)}</span>${bar([0,35,62,88][l],l>=3?'g':'')}${lvChip(l)}</div>`).join('')}</div>
+<div class="card col" style="gap:12px">${head('Recommandations personnalisées','Proposées par PASS-IA',chip('IA'))}
+${dev.map(([k,n])=>{const cs=COURSES.find(c=>c.skill===k);return `<button class="item" data-go="${cs?'formation':'offres'}">${tile(cs?cs.k:'book','v',40)}<span style="flex:1"><b class="sm">${cs?'Suivre « '+cs.t+' »':'Acquérir '+k}</b><br><span class="xs mut">Compétence demandée dans ${n} offre${n>1?'s':''} compatible${n>1?'s':''}</span></span>${ic('cr',18)}</button>`}).join('')}
+<button class="item" data-go="offre-${best[0].id}">${tile('target','o',40)}<span style="flex:1"><b class="sm">${S.apps[best[0].id]?'Suivre votre candidature':'Postuler'} chez ${best[0].co}</b><br><span class="xs mut">Compatibilité de ${score(best[0])} % · publiée il y a ${best[0].days} jours</span></span>${ic('cr',18)}</button></div></div>
+<div class="grid g2"><div class="card col" style="gap:8px">${head('Offres les plus compatibles','Classées par score',link('Tout voir','offres'))}
+${best.map(o=>`<button class="item" style="background:none;padding:12px 0" data-go="offre-${o.id}">${coTile(o,40)}<span style="flex:1"><b class="sm">${o.t}</b><br><span class="xs mut">${o.co} · ${o.city} · ${o.ct}</span></span>${chip(score(o)+' %',score(o)>=85?'cg':'cv')}</button>`).join('')}</div>
+<div class="card col" style="gap:12px">${head('Mes candidatures',apps.length?apps.length+' en cours':'Suivez ici vos candidatures')}
+${apps.length?apps.map(id=>{const o=OFFERS.find(x=>x.id===id);return `<button class="item" data-go="offre-${id}">${coTile(o,40)}<span style="flex:1"><b class="sm">${o.t}</b><br><span class="xs mut">${o.co} · envoyée le ${S.apps[id].d}</span></span>${chip(S.apps[id].st,'cg')}</button>`}).join(''):`<div class="empty sm">Aucune candidature pour l’instant.<br><button class="btn bs" style="margin-top:12px" data-go="offres">Explorer les offres</button></div>`}</div></div>`)}
+
+function diag(){const sk=Object.entries(S.skills);return shell('cand','diagnostic',topbar('Diagnostic intelligent des compétences','Importez votre CV et complétez votre parcours : l’IA identifie vos compétences réelles et transférables.',bell()+av('SL',44))+`
+<div class="card" style="padding:16px 24px"><div class="stepper">${['Import du CV','Expériences','Formations','Compétences','Analyse IA'].map((l,i)=>{const done=i<4&&(i>0||S.cv);return `<span class="row" style="gap:8px"><span class="d ${done?'ok':i===4?'cur':''}">${done?ic('check',14):i+1}</span><span class="sm" style="font-weight:${i===4?600:500};color:${i===4?'var(--ink)':'var(--mut)'}">${l}</span></span>${i<4?`<hr class="${done?'ok':''}">`:''}`}).join('')}</div></div>
+<div class="grid gside" style="align-items:start"><div class="col" style="gap:24px">
+<div class="card col">${head('1. Importer votre CV','PDF, DOCX ou TXT · 5 Mo maximum')}
+<label class="dz" id="dz" tabindex="0">${tile('upload','v',48)}<b class="sm">Glissez votre CV ici ou parcourez vos fichiers</b><span class="xs mut">L’analyse prend quelques secondes</span><input type="file" id="cvf" accept=".pdf,.docx,.txt" hidden></label>
+<div id="cvbox">${cvRow()}</div>
+<details id="cvd"><summary class="sm" style="cursor:pointer;font-weight:600">Texte du CV lu par l’IA (${(S.cvText||'').length.toLocaleString('fr-FR')} caractères)</summary><div class="col" style="gap:8px;margin-top:10px"><textarea class="in" id="cvtxt" style="min-height:180px;font-size:14px" placeholder="Collez ici le texte de votre CV si le fichier n’a pas pu être lu.">${esc(S.cvText||'')}</textarea><span class="xs mut">Vous pouvez corriger ou compléter ce texte avant l’analyse.</span></div></details></div>
+<div class="card col">${head('2. Expériences professionnelles',S.exps.length+' expérience'+(S.exps.length>1?'s':''),`<button class="btn bs" data-act="addexp">${ic('plus',18)} Ajouter</button>`)}
+${S.exps.map((e,i)=>`<div class="row" style="background:var(--sub);border-radius:12px;padding:16px;align-items:flex-start;gap:16px">${tile('brief','v',40)}<div style="flex:1" class="col" style="gap:4px"><b class="sm">${esc(e[0])}</b><span class="xs mut">${esc(e[1])}</span><span class="sm">${esc(e[2])}</span></div><button class="ib" style="width:36px;height:36px" data-act="delexp" data-i="${i}" aria-label="Supprimer">${ic('trash',16)}</button></div>`).join('')||'<div class="empty sm">Aucune expérience renseignée.</div>'}</div>
+<div class="card col">${head('3. Formations et certifications',null,`<button class="btn bs" data-act="addform">${ic('plus',18)} Ajouter</button>`)}
+${S.forms.map((f,i)=>`<div class="row">${tile(f[0],'g',36)}<div style="flex:1"><b class="sm">${esc(f[1])}</b><p class="xs mut">${esc(f[2])}</p></div><button class="ib" style="width:36px;height:36px" data-act="delform" data-i="${i}" aria-label="Supprimer">${ic('trash',16)}</button></div>`).join('')}</div></div>
+<div class="col" style="gap:24px"><div class="card col" style="gap:16px">${head('4. Compétences identifiées','Vérifiez et complétez la sélection de l’IA')}
+<span class="lbl">Techniques</span><div class="chips">${sk.map(([n,l])=>`<span class="chip cv">${esc(n)} · ${LV[l]}<button data-act="delskill" data-k="${esc(n)}" aria-label="Retirer ${esc(n)}" style="border:0;background:none;color:inherit;cursor:pointer;padding:0;display:inline-flex">${ic('x',12)}</button></span>`).join('')}</div>
+<span class="lbl">Transversales</span><div class="chips">${S.soft.map(t=>chip(t,'cg')).join('')}</div>
+<form id="f-skill" class="col" style="gap:8px"><label class="lbl" for="sk-n">Ajouter une compétence</label><div class="row"><input class="in" id="sk-n" placeholder="ex. Figma, Docker, anglais…" list="sk-list"><select class="in" id="sk-l" style="width:auto"><option value="1">Débutant</option><option value="2" selected>Intermédiaire</option><option value="3">Avancé</option></select></div>
+<datalist id="sk-list">${['TypeScript','Node.js','Docker','Tests unitaires','Figma','Symfony','WordPress','Python','Outils d’IA','Anglais'].map(x=>`<option value="${x}">`).join('')}</datalist><button class="btn bs" type="submit">${ic('plus',18)} Ajouter</button></form></div>
+${modelCard()}
+<div class="card dark col" style="gap:12px"><div class="row" style="gap:12px;color:#EBE7FF">${ic('lock',18)}<b class="sm" style="color:#fff">Vos données restent privées</b></div><p class="xs mut">Votre CV sert uniquement à l’analyse. Les recruteurs ne voient votre profil que si vous l’autorisez, et vous pouvez le supprimer à tout moment.</p></div></div></div>
+<div class="row" style="justify-content:flex-end"><button class="btn bs" data-act="draft">Enregistrer le brouillon</button><button class="btn bp blg" data-act="analyse" ${S.cv?'':'disabled'}>${ic('spark',18)} Lancer l’analyse IA</button></div>`)}
+function modelCard(){const m=S.model,pv=prov(m.id),ok=pv==='claude'?!!CAP.sample:pv==='mistral'?!ON_CLAUDE:true;
+ const st=pv==='demo'?['Simulation','cn']:ok?[pv==='mistral'?'Mistral via le serveur':'Claude connecté','cg']:['Indisponible ici','co'];
+ const opt=x=>`<label class="row" style="border:1px solid ${m.id===x.id?'var(--ink)':'var(--bd)'};background:${m.id===x.id?'var(--vs)':'transparent'};border-radius:12px;padding:12px;gap:12px;cursor:pointer"><input type="radio" name="model" value="${x.id}" ${m.id===x.id?'checked':''} style="width:18px;height:18px;accent-color:#6C43E8;flex:none"><span style="flex:1"><b class="sm">${x.n}</b><br><span class="xs mut">${x.d}</span></span>${x.p==='mistral'&&ON_CLAUDE?chip('Version hébergée','cn'):x.p==='claude'&&!ON_CLAUDE?chip('Sur claude.ai','cn'):''}</label>`;
+ const grp=(t,p)=>`<span class="over" style="color:var(--mut);margin-top:4px">${t}</span>${MODELS.filter(x=>x.p===p).map(opt).join('')}`;
+ return `<div class="card col" style="gap:12px" id="mcard">${head('Modèle d’analyse IA','Choisissez le modèle qui analyse votre CV')}<div><span class="chip ${st[1]}">${ic('cpu',14)} ${st[0]}</span></div>
+<div class="col" style="gap:8px" role="radiogroup" aria-label="Modèle d’analyse">${opt(MODELS[0])}${grp('Mistral AI','mistral')}${grp('Claude (Anthropic)','claude')}</div>
+${pv==='mistral'?`<div class="field"><label for="mendp">Adresse du service d’analyse Mistral</label><input class="in" id="mendp" value="${esc(m.endpoint)}" spellcheck="false"><span class="xs mut">Fonction serveur fournie dans le pack PWA. Elle garde votre clé API Mistral secrète.</span></div>`:''}
+<span class="lbl">Profondeur d’analyse</span><div class="seg" role="group" aria-label="Profondeur">${[['low','Rapide'],['medium','Standard'],['high','Approfondie']].map(([v,l])=>`<button type="button" aria-pressed="${m.depth===v}" data-act="depth" data-v="${v}" ${pv==='demo'?'disabled':''}>${l}</button>`).join('')}</div>
+<details><summary class="sm" style="cursor:pointer;font-weight:700">Consignes données au modèle</summary><div class="col" style="gap:8px;margin-top:12px"><textarea class="in" id="mprompt" style="min-height:170px;font-size:14px">${esc(m.prompt)}</textarea><button type="button" class="btn bg" data-act="resetprompt" style="align-self:flex-start">${ic('refresh',16)} Rétablir les consignes par défaut</button></div></details>
+<p class="xs mut">${pv==='demo'?'Mode démo : l’analyse est simulée et rien n’est envoyé.':!ok&&pv==='mistral'?'Sur claude.ai, le site ne peut pas joindre l’API Mistral. Utilisez la version hébergée (pack PWA) pour analyser avec Mistral.':!ok?'Les modèles Claude ne sont disponibles que sur claude.ai : choisissez Mistral ou le mode démo.':pv==='mistral'?'Le texte de votre CV est envoyé à Mistral AI par votre serveur, uniquement pour cette analyse. L’IA est une aide à la décision.':'Le texte de votre CV est envoyé au modèle choisi, uniquement pour cette analyse. La première fois, une autorisation vous est demandée.'}</p></div>`}
+const cvRow=()=>S.cv?`<div class="row" style="border:1px solid var(--bd);border-radius:12px;padding:12px">${tile('file','g',36)}<div style="flex:1"><b class="sm">${esc(S.cv.n)}</b><p class="xs mut">${esc(S.cv.s)} · importé et analysé</p></div>${chip('Analysé','cg')}<button class="ib" style="width:36px;height:36px" data-act="delcv" aria-label="Retirer le CV">${ic('trash',16)}</button></div>`:`<p class="xs" style="color:var(--ot)">${ic('alert',14)} Importez un CV pour lancer l’analyse.</p>`;
+
+function results(){const A=S.ai,g=A&&A.score?A.score:Math.min(99,78+KEYS.filter(has).length*4),dev=toDev(),sk=Object.entries(S.skills);
+const jobs=A&&A.metiers.length?A.metiers.map(j=>[j.titre,j.compatibilite]):[['Développeuse front-end',Math.min(98,92+(has('TypeScript')?3:0))],['Intégratrice web',88],['Développeuse full-stack junior',Math.min(95,74+(has('Node.js')?14:0))],['Développeuse web augmentée par l’IA',Math.min(92,62+(has('Outils d’IA')?18:0))]];
+const soft=A&&A.soft.length?A.soft.map(x=>[x.nom,x.preuve]):[['Travail en équipe','Rituels agiles quotidiens pendant 2 ans d’alternance'],['Autonomie','Gestion seule de la refonte de 12 pages'],['Résolution de problèmes','Correction de bugs en production sur des sites PHP'],['Adaptabilité','Passage de PHP à React en cours de mission']];
+const forts=A&&A.forts.length?A.forts.map(x=>[x.titre,x.detail]):[['Intégration HTML/CSS avancée','Code propre, responsive et accessible'],['Qualité web certifiée','Certification Opquast obtenue'],['Expérience en équipe agile','2 ans d’alternance']];
+const trf=A&&A.transf.length?A.transf.map(x=>[x.de+' → '+x.vers,'']):[['Relation client → Recueil du besoin','Échanges avec les équipes métier'],['Rigueur qualité → Tests et recette','Démarche Opquast'],['Animation associative → Rituels agiles','Prise de parole, organisation']];
+const dv=A&&A.dev.length?A.dev.map(x=>[x.nom,x.raison]):(dev.length?dev.slice(0,3).map(([k,n])=>[k,'Demandée dans '+n+' offre'+(n>1?'s':'')+' sur '+OFFERS.length]):[['Bravo !','Toutes les compétences clés sont acquises']]);
+const recos=A&&A.recos.length?A.recos.map((t,i)=>[t,'']):(dev.length?dev.slice(0,3):[['Postuler','']]).map(([k,n])=>{const cs=COURSES.find(c=>c.skill===k);return [cs?'Suivre le module « '+cs.t+' » ('+cs.h+')':k==='Postuler'?'Postulez à vos meilleures offres':'Découvrir '+k+' sur un projet personnel',n?'Débloque '+n+' offre'+(n>1?'s':'')+' et augmente vos scores de compatibilité.':'']});
+return shell('cand','diagnostic',topbar('Résultats de votre diagnostic','Analyse du '+S.diagDate+' · fondée sur votre CV, '+S.exps.length+' expériences et '+S.forms.length+' formations.',`<button class="btn bs" data-go="diagnostic">Refaire l’analyse</button><button class="btn bp" data-go="offres">Voir les offres compatibles ${ic('ar',18)}</button>`,`<div class="crumb"><button data-go="diagnostic">Profil IA</button>${ic('cr',14)}Résultats</div>`)+`
+<div class="card row wrap" style="gap:32px">${ring(g,132,'var(--vio)',String(g),'sur 100')}<div class="col" style="gap:8px;flex:1;min-width:240px"><div class="chips">${chip('Profil identifié')}${chip(A?'Analysé par '+A.model:'Analyse simulée (mode démo)',A?'cg':'cn')}</div><h2>${esc(A?A.profil:'Développeuse web junior orientée front-end')}</h2><p class="sm mut">${esc(A?A.resume:'Solide base en intégration et en interfaces. Vos expériences en alternance prouvent des compétences transférables utiles en équipe produit.')}</p></div>
+<div class="row wrap">${[[sk.length,'compétences techniques','t-v'],[S.soft.length,'compétences transversales','t-g'],[trf.length,'compétences transférables','t-o']].map(k=>`<div class="tile ${k[2]}" style="display:block;padding:16px;width:132px"><b style="font-size:28px">${k[0]}</b><p class="xs" style="color:var(--ink)">${k[1]}</p></div>`).join('')}</div></div>
+<div class="grid g2"><div class="card col" style="gap:16px">${head('Compétences techniques','Niveau estimé à partir de vos réalisations')}${sk.map(([n,l])=>`<div class="row" style="gap:16px"><span class="sm" style="width:110px;font-weight:500">${esc(n)}</span>${bar([0,35,62,88][l],l>=3?'g':'')}${lvChip(l)}</div>`).join('')}</div>
+<div class="card col" style="gap:16px">${head('Compétences transversales','Repérées dans vos expériences')}${soft.map(k=>`<div class="row" style="align-items:flex-start">${tile('cc','g',32)}<div><b class="sm">${esc(k[0])}</b><p class="xs mut">Preuve : ${esc(k[1]||'—')}</p></div></div>`).join('')}</div></div>
+<div class="grid g3">${[['Points forts','Ce qui vous distingue','award','g',forts],['Compétences transférables','Acquises ailleurs, utiles ici','rep','v',trf],['Compétences à développer','Les plus demandées dans vos offres','trend','o',dv]].map(c=>`<div class="card col" style="gap:12px"><div class="row">${tile(c[2],c[3],36)}<div><h3>${c[0]}</h3><p class="xs mut">${c[1]}</p></div></div>${c[4].map(i=>`<div style="background:var(--sub);border-radius:10px;padding:12px"><b class="sm">${esc(i[0])}</b>${i[1]?`<p class="xs mut">${esc(i[1])}</p>`:''}</div>`).join('')}</div>`).join('')}</div>
+<div class="card col">${head('Métiers correspondant à votre profil','Compatibilité calculée sur vos compétences, pas sur l’intitulé de votre diplôme')}<div class="grid g4" style="gap:16px">${jobs.map(j=>{const v=Math.max(0,Math.min(100,Math.round(+j[1]||0)));return `<div class="row" style="border:1px solid var(--bd);border-radius:12px;padding:16px">${ring(v,56,v>=85?'var(--gr)':'var(--vio)',null,null,{th:5})}<b class="sm">${esc(j[0])}</b></div>`}).join('')}</div></div>
+<div class="card dark col" style="gap:16px;padding:32px"><div class="row sp wrap"><div class="row">${tile('spark','v',40)}<div><h3>Recommandations IA</h3><p class="xs mut">Des actions concrètes pour progresser</p></div></div><button class="btn bi" data-go="formation">Voir les formations ${ic('ar',18)}</button></div>
+<div class="grid g3" style="gap:16px">${recos.map((r,i)=>`<div class="dk2 col" style="gap:8px"><b style="font-size:26px;color:#EBE7FF">${i+1}</b><b class="sm">${esc(r[0])}</b>${r[1]?`<p class="xs mut">${esc(r[1])}</p>`:''}</div>`).join('')}</div></div>`)}
+
+function offers(){return shell('cand','offres',topbar('Offres compatibles','Classées selon vos compétences réelles et transférables.',bell()+av('SL',44))+`
+<div class="card" style="padding:16px"><form id="f-filt" class="row wrap" style="gap:12px"><label class="row in" style="flex:1 1 260px;padding:0 16px;gap:12px">${ic('search',18)}<input id="q" aria-label="Rechercher" placeholder="Intitulé, entreprise, compétence…" value="${esc(S.filt.q)}" style="border:0;outline:0;background:none;flex:1;font-size:16px;min-height:42px"></label>
+${sel('job','Métier',['Front-end','Full-stack','Web','IA'])}${sel('city','Localisation',['Paris','Lyon','Lille','Nantes','Télétravail'])}${sel('ct','Contrat',['CDI','CDD','Alternance','Stage'])}
+<select class="in" id="sort" style="width:auto" aria-label="Trier"><option value="score" ${S.filt.sort==='score'?'selected':''}>Trier : compatibilité</option><option value="date" ${S.filt.sort==='date'?'selected':''}>Trier : plus récentes</option></select></form></div>
+<div class="grid gside" style="align-items:start"><div class="col" style="gap:16px"><div class="row sp wrap"><span class="sm mut" id="count"></span><button class="btn bg" data-act="resetf" style="min-height:36px">Effacer les filtres</button></div><div id="olist" class="col" style="gap:16px"></div></div>
+<div class="col" style="gap:16px"><div class="card col" style="gap:12px"><div class="row">${tile('spark','v',36)}<h3>Comment lire le score ?</h3></div><p class="sm mut">Le score compare les compétences de l’offre à celles de votre diagnostic. Les intitulés de poste et de diplôme ne sont jamais utilisés seuls.</p>
+${[['var(--gr)','Compétence maîtrisée'],['var(--vio)','Compétence transférable'],['var(--or)','Compétence à acquérir']].map(l=>`<span class="row sm"><i style="width:10px;height:10px;border-radius:50%;background:${l[0]}"></i>${l[1]}</span>`).join('')}</div>
+<div class="card col" style="gap:12px;background:var(--vs);border:0"><h3>Créer une alerte</h3><p class="sm mut">Recevez les nouvelles offres compatibles à plus de 80 %.</p><button class="btn bp" data-act="alert">${ic('bell',18)} Activer l’alerte</button></div></div></div>`)}
+const sel=(k,l,opts)=>`<select class="in" id="${k}" style="width:auto" aria-label="${l}"><option value="">${l} : tous</option>${opts.map(o=>`<option ${S.filt[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
+function renderOffers(){const el=document.getElementById('olist');if(!el)return;const f=S.filt,q=f.q.trim().toLowerCase();
+ let L=OFFERS.filter(o=>(!f.job||o.job===f.job)&&(!f.city||o.city===f.city)&&(!f.ct||o.ct===f.ct)&&(!q||(o.t+' '+o.co+' '+o.need.join(' ')).toLowerCase().includes(q)));
+ L.sort((a,b)=>f.sort==='date'?a.days-b.days:score(b)-score(a));
+ document.getElementById('count').textContent=L.length+' offre'+(L.length>1?'s':'')+' correspond'+(L.length>1?'ent':'')+' à votre recherche';
+ el.innerHTML=L.length?L.map((o,i)=>{const s=score(o),miss=o.miss.filter(k=>!has(k)),ok=o.need.filter(has);
+ return `<article class="card offer ${i===0&&f.sort==='score'?'sel':''}" data-go="offre-${o.id}" tabindex="0" role="link" aria-label="${esc(o.t)}, ${s} %">${coTile(o,56)}<div class="col" style="gap:8px;flex:1"><div class="row wrap" style="gap:12px"><h3>${o.t}</h3><span class="xs mut">· il y a ${o.days} jours</span>${S.apps[o.id]?chip('Candidature envoyée','cg'):''}</div>
+ <div class="meta"><span>${ic('bld',16)}${o.co}</span><span>${ic('pin',16)}${o.city}</span><span>${ic('brief',16)}${o.ct}</span></div><div class="chips">${ok.slice(0,4).map(k=>chip(k,'cg')).join('')}${miss.map(k=>chip(k+' à acquérir','co')).join('')}</div></div>
+ <div class="col rg" style="gap:8px;align-items:center">${ring(s,78,s>=85?'var(--gr)':'var(--vio)',null,null,{th:7})}<span class="xs mut">compatibilité</span><button class="ib" style="width:36px;height:36px;color:${S.saved[o.id]?'var(--vioT)':'inherit'}" data-act="save" data-id="${o.id}" aria-label="Sauvegarder" aria-pressed="${!!S.saved[o.id]}">${ic('bm',16)}</button></div></article>`}).join(''):`<div class="empty">Aucune offre ne correspond à ces filtres.<br><button class="btn bs" style="margin-top:12px" data-act="resetf">Effacer les filtres</button></div>`;
+ animate(el)}
+
+function offerDetail(id){const o=OFFERS.find(x=>x.id===id);if(!o)return offers();const s=score(o),ok=o.need.filter(has),miss=o.need.filter(k=>!has(k)),applied=S.apps[id];
+ const parts=[['Compétences techniques',Math.min(99,Math.round(ok.length/o.need.length*100)+4)],['Compétences transversales',95],['Contexte et expérience',88],['Formation',85]];
+return shell('cand','offres',`<div class="crumb"><button data-go="offres">Offres compatibles</button>${ic('cr',14)}${o.t}</div>
+<div class="card row wrap" style="gap:24px">${coTile(o,64)}<div class="col" style="gap:8px;flex:1;min-width:240px"><h1>${o.t}</h1><div class="meta"><span>${ic('bld',16)}${o.co}</span><span>${ic('pin',16)}${o.city} (${o.remote})</span><span>${ic('brief',16)}${o.ct}</span><span>${ic('clock',16)}Publiée il y a ${o.days} jours</span></div></div>
+<div class="row wrap"><button class="btn bs" data-act="save" data-id="${o.id}" aria-pressed="${!!S.saved[o.id]}">${ic('bm',18)} ${S.saved[o.id]?'Sauvegardée':'Sauvegarder'}</button>${applied?`<button class="btn bok blg" data-go="candidature-${o.id}">${ic('cc',18)} Candidature envoyée</button>`:`<button class="btn bp blg" data-act="apply" data-id="${o.id}">${ic('send',18)} Postuler</button>`}</div></div>
+<div class="grid gside" style="align-items:start"><div class="col" style="gap:24px"><div class="card col" style="gap:12px"><h3>Description du poste</h3><p class="sm">${o.desc}</p><p class="sm"><b>Rémunération :</b> ${o.sal}</p><b class="sm">Missions</b>${o.missions.map(m=>`<div class="li sm" style="color:var(--vioT)">${ic('cr',18)}<span style="color:var(--ink)">${m}</span></div>`).join('')}</div>
+<div class="card col" style="gap:16px">${head('Compétences recherchées',o.need.length+' compétences demandées · '+ok.length+' couvertes par votre profil')}
+${[['Déjà maîtrisées','cg','cc','var(--gt)',ok.map(k=>k+(S.skills[k]?' · '+LV[S.skills[k]].toLowerCase():''))],['Transférables','cv','rep','var(--vioT)',o.transf],['Manquantes','co','alert','var(--ot)',miss]].map(g=>`<div class="col" style="gap:8px"><span class="row sm" style="gap:8px;color:${g[3]}">${ic(g[2],18)}<b style="color:var(--ink)">${g[0]}</b></span><div class="chips">${g[4].length?g[4].map(k=>chip(k,g[1])).join(''):'<span class="xs mut">Aucune — bravo !</span>'}</div></div>`).join('')}</div></div>
+<div class="col" style="gap:16px"><div class="card col" style="gap:16px"><h3>Pourquoi ${s} % de compatibilité ?</h3><div class="row" style="gap:16px">${ring(s,104,'var(--gr)')}<p class="sm mut">${miss.length?'Votre profil couvre l’essentiel du poste. L’écart porte sur '+miss.length+' compétence'+(miss.length>1?'s':'')+' rapide'+(miss.length>1?'s':'')+' à acquérir.':'Votre profil couvre toutes les compétences demandées.'}</p></div>
+${parts.map(p=>`<div class="col" style="gap:8px"><div class="row sp sm"><span style="font-weight:500">${p[0]}</span><b style="color:var(--gt)">${p[1]} %</b></div>${bar(p[1],'g')}</div>`).join('')}</div>
+<div class="card col" style="gap:12px"><h3>Ce que l’IA a pris en compte</h3>${o.why.map(t=>`<div class="li sm" style="color:var(--gt)">${ic('cc',18)}<span style="color:var(--ink)">${t}</span></div>`).join('')}</div>
+${miss.length?`<div class="card col" style="gap:12px;background:var(--os);border:0"><h3>Pour atteindre un meilleur score</h3><p class="sm">${miss.map(k=>{const c=COURSES.find(x=>x.skill===k);return c?'« '+c.t+' » ('+c.h+')':k}).join(', ')} : ${miss.length>1?'ces modules couvrent':'ce module couvre'} les compétences manquantes.</p>${link('Voir les formations','formation')}</div>`:''}</div></div>`)}
+
+function applied(id){const o=OFFERS.find(x=>x.id===id);if(!o||!S.apps[id])return offerDetail(id);
+return shell('cand','offres',`<div style="display:grid;place-items:center;padding:24px 0"><div class="card col" style="gap:24px;padding:48px;width:min(620px,100%);align-items:center;text-align:center">
+<span class="tile t-g" style="width:72px;height:72px;border-radius:50%">${ic('check',36)}</span><h1>Candidature envoyée à ${o.co}</h1><p class="mut">${o.t} · ${o.city} · ${o.ct} · compatibilité de ${score(o)} %</p>
+<div class="col" style="gap:12px;background:var(--sub);border-radius:12px;padding:24px;width:100%;text-align:left"><b class="sm">Ce que le recruteur peut voir</b>${['Votre profil de compétences et le détail du matching','Votre CV et votre parcours','Vos coordonnées, uniquement pour cette candidature'].map(t=>`<div class="li sm" style="color:var(--gt)">${ic('cc',18)}<span style="color:var(--ink)">${t}</span></div>`).join('')}</div>
+<span class="row xs mut">${ic('clock',16)} Envoyée le ${S.apps[id].d} · réponse moyenne de l’entreprise : 5 jours</span>
+<div class="row wrap" style="justify-content:center"><button class="btn bs" data-go="offres">Voir d’autres offres</button><button class="btn bp" data-go="tableau-de-bord">Retour au tableau de bord</button></div></div></div>`)}
+
+function training(){const tot=COURSES.reduce((a,c)=>a+S.courses[c.id],0),pct=Math.round(tot/(COURSES.length*4)*100);
+return shell('cand','formation',topbar('Formation et évolution','Développez les compétences les plus recherchées et préparez-vous aux métiers augmentés par l’IA.',chip('Fonctionnalité complémentaire','cn')+av('SL',44))+`
+<div class="card dark col" style="gap:24px;padding:32px"><div class="row sp wrap" style="gap:24px"><div class="col" style="gap:8px;flex:1;min-width:260px"><span class="over" style="color:#EBE7FF">Parcours recommandé</span><h1>De développeur web junior à développeur augmenté par l’IA</h1><p class="sm mut">${COURSES.length} modules · environ 21 h · gratuit</p></div>
+<div class="col" style="gap:8px;align-items:flex-end;min-width:220px"><b class="sm">${pct} % accompli</b><div style="width:220px">${bar(pct,'g')}</div></div></div>
+<div class="tl">${COURSES.map((c,i)=>{const p=S.courses[c.id],done=p>=4;return `<div class="dk2 col" style="gap:12px;${!done&&p>0?'outline:2px solid #E51F3B':''}"><span class="row" style="gap:8px"><span class="tile" style="width:28px;height:28px;border-radius:50%;background:${done?'var(--gr)':p>0?'var(--vio)':'transparent'};border:${done||p>0?'0':'1px solid var(--lav)'};color:#fff;font-size:12px;font-weight:600">${done?ic('check',14):i+1}</span><span class="xs" style="color:${done||p?'#fff':'var(--lav)'}">${done?'Terminé':p?'En cours · '+p*25+' %':'À venir'}</span></span><b class="sm">${c.t}</b><span class="xs mut">${c.skill} · ${c.h}</span></div>`}).join('')}</div></div>
+<div class="grid g2">${COURSES.map(c=>{const p=S.courses[c.id],done=p>=4,n=OFFERS.filter(o=>o.miss.includes(c.skill)).length;return `<div class="card col" style="gap:16px"><div class="row sp">${tile(c.k,c.tone,44)}${done?chip('Compétence acquise','cg'):chip(n?'Débloque '+n+' offre'+(n>1?'s':''):'Compétence émergente',n?'cv':'co')}</div><h3>${c.t}</h3><p class="sm mut">${c.d}</p>
+<div class="col" style="gap:8px">${c.parts.map((x,i)=>`<span class="row sm" style="gap:8px;color:${i<p?'var(--gt)':'var(--mut)'}">${ic(i<p?'cc':'clock',16)}<span style="color:${i<p?'var(--ink)':'var(--mut)'}">${x}</span></span>`).join('')}</div>
+<div class="row">${bar(p*25,done?'g':'')}<span class="xs mut">${p*25} %</span></div>${done?`<button class="btn bok" data-go="offres">${ic('cc',18)} Voir les offres débloquées</button>`:`<button class="btn ${p?'bp':'bs'}" data-act="course" data-id="${c.id}">${ic('play',16)} ${p?'Continuer : '+c.parts[p]:'Commencer le module'}</button>`}</div>`}).join('')}</div>
+<div class="card col">${head('Compétences recherchées par les entreprises','Part des offres junior analysées qui les demandent')}${[['TypeScript',68],['React',61],['Node.js',47],['Tests unitaires',44],['Docker',31],['Outils d’IA générative',29]].map(d=>`<div class="row" style="gap:16px"><span class="sm" style="width:170px;font-weight:500">${d[0]}</span>${bar(d[1])}<b class="sm" style="width:44px;text-align:right;color:var(--vioT)">${d[1]} %</b></div>`).join('')}<p class="xs mut">Chiffres illustratifs de démonstration.</p></div>`)}
+
+/* ---------- Écrans entreprise ---------- */
+function eDash(){const o=entOffer(),R=ranked(o),top=R[0];
+return shell('ent','recruteur',topbar('Bonjour Camille,','Digital Factory · '+S.ent.filter(x=>x.st==='Active').length+' offres actives',`<button class="btn bp" data-go="publier">${ic('plus',18)} Publier une offre</button>`)+`
+<div class="grid g4">${[['brief','v','Offres actives',S.ent.filter(x=>x.st==='Active').length,S.ent.filter(x=>x.st!=='Active').length+' brouillon'],['users','g','Candidats compatibles',CANDS.filter(c=>S.ent.some(x=>cScore(c,x)>=70)).length,'Profils juniors à plus de 70 %'],['eye','o','Profils consultés',18+Object.keys(S.short).length,'Avec l’accord des candidats'],['clock','d','Délai de présélection','3 j','Contre 12 j auparavant']].map(s=>`<div class="card col" style="gap:12px"><div class="row">${tile(s[0],s[1],40)}<span class="sm mut">${s[2]}</span></div><b style="font-size:28px">${s[3]}</b><span class="xs mut">${s[4]}</span></div>`).join('')}</div>
+<div class="card" style="padding:0;overflow:hidden"><div class="row sp" style="padding:24px 24px"><h3>Offres publiées</h3><span class="xs mut">Cliquez sur une offre pour voir ses candidats</span></div><div class="scroll"><table class="tbl"><thead><tr><th>Intitulé</th><th>Contrat</th><th>Lieu</th><th>Candidats compatibles</th><th>Statut</th><th>Publiée le</th></tr></thead><tbody>
+${S.ent.map(x=>`<tr class="click" data-act="pick" data-id="${x.id}" ${x.id===o.id?'style="outline:2px solid var(--vio);outline-offset:-2px"':''}><td><b>${esc(x.t)}</b></td><td>${esc(x.ct)}</td><td>${esc(x.city)}</td><td>${chip(ranked(x).filter(r=>r.s>=70).length+' profils','cv')}</td><td>${chip(x.st,x.st==='Active'?'cg':'cn')}</td><td>${esc(x.date)}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="row sp wrap"><div><h2>Candidats recommandés par PASS-IA</h2><p class="sm mut">Pour l’offre « ${esc(o.t)} » · profils visibles avec l’accord des candidats</p></div>
+<select class="in" id="entsel" style="width:auto" aria-label="Offre">${S.ent.map(x=>`<option value="${x.id}" ${x.id===o.id?'selected':''}>Offre : ${esc(x.t)}</option>`).join('')}</select></div>
+<div class="grid gside" style="align-items:start"><div class="card col" style="gap:16px;border:2px solid var(--vio)"><div class="row wrap" style="gap:16px">${av(top.c.ini,56)}<div style="flex:1"><h3>${top.c.n}</h3><p class="sm mut">${top.c.role} · ${top.c.city}</p>${chip('Meilleure correspondance')}</div>${ring(top.s,84,'var(--gr)')}</div>
+<div class="chips">${o.sk.map(([n,l])=>{const v=top.c.sk[n]||0;return chip(n+(v?' · '+LV[v].toLowerCase():' · à acquérir'),v>=l?'cg':v?'cv':'co')}).join('')}</div>
+<div class="grid g3" style="gap:12px">${[['Pourquoi ce profil','cc','var(--gt)',['Couvre '+o.sk.filter(([n,l])=>(top.c.sk[n]||0)>=l).length+' des '+o.sk.length+' compétences de l’offre',top.c.exps[0][0]]],['Compétences transférables','rep','var(--vioT)',top.c.transf],['Axes de progression','trend','var(--ot)',top.c.grow]].map(b=>`<div style="background:var(--sub);border-radius:12px;padding:16px" class="col" style="gap:8px"><b class="sm">${b[0]}</b>${b[3].map(t=>`<div class="li xs" style="color:${b[2]};margin-top:8px">${ic(b[1],16)}<span style="color:var(--ink)">${esc(t)}</span></div>`).join('')}</div>`).join('')}</div>
+<div class="row wrap"><button class="btn bp" data-go="candidat-${top.c.id}">Consulter le profil ${ic('ar',18)}</button><button class="btn bs" data-act="short" data-id="${top.c.id}">${ic('bm',18)} ${S.short[top.c.id]?'Présélectionné':'Présélectionner'}</button></div></div>
+<div class="col" style="gap:16px">${R.slice(1).map(r=>`<button class="card col" style="gap:12px;padding:16px;text-align:left;cursor:pointer" data-go="candidat-${r.c.id}"><span class="row" style="width:100%">${av(r.c.ini,40)}<span style="flex:1"><b class="sm">${r.c.n}</b><br><span class="xs mut">${r.c.role}</span></span>${chip(r.s+' %',r.s>=85?'cg':'cv')}</span><span class="chips">${Object.keys(r.c.sk).slice(0,3).map(s=>chip(s,'cn')).join('')}${S.short[r.c.id]?chip('Présélectionné','cg'):''}</span></button>`).join('')}</div></div>`)}
+
+let draft=null;
+function publish(){if(!draft)draft={t:'',ct:'Alternance',city:'Lyon',remote:'2 jours par semaine',desc:'',dip:false,sk:[['JavaScript',2,1],['React',2,1]]};
+return shell('ent','publier',topbar('Publier une offre','Décrivez les compétences attendues : PASS-IA identifie aussitôt les profils compatibles.',`<button class="btn bg" data-act="cancelpub">Annuler</button>`,`<div class="crumb"><button data-go="recruteur">Tableau de bord</button>${ic('cr',14)}Nouvelle offre</div>`)+`
+<form id="f-pub" class="grid gside" style="align-items:start" novalidate><div class="col" style="gap:24px"><div class="card col"><h3>Informations générales</h3>
+<div class="field"><label for="p-t">Intitulé du poste *</label><input class="in" id="p-t" value="${esc(draft.t)}" placeholder="ex. Développeur Full-stack junior"><span class="errm" id="e-t"></span></div>
+<div class="grid g2" style="gap:16px"><div class="field"><label for="p-city">Localisation</label><input class="in" id="p-city" value="${esc(draft.city)}"></div><div class="field"><label for="p-rem">Télétravail</label><select class="in" id="p-rem">${['Sur site','1 jour par semaine','2 jours par semaine','100 % télétravail'].map(x=>`<option ${draft.remote===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+<span class="lbl">Type de contrat</span><div class="seg" role="group" aria-label="Type de contrat">${['CDI','CDD','Alternance','Stage'].map(c=>`<button type="button" aria-pressed="${draft.ct===c}" data-act="ct" data-v="${c}">${c}</button>`).join('')}</div>
+<div class="field"><label for="p-d">Description du poste</label><textarea class="in" id="p-d" placeholder="Missions, équipe, accompagnement…">${esc(draft.desc)}</textarea></div>
+<div class="row sp" style="background:var(--sub);border-radius:12px;padding:16px"><span><b class="sm">Exiger un diplôme précis</b><br><span class="xs mut">Déconseillé : PASS-IA évalue les compétences réelles</span></span><button type="button" class="toggle" aria-pressed="${draft.dip}" aria-label="Exiger un diplôme" data-act="dip"></button></div></div>
+<div class="card col" style="gap:12px">${head('Compétences attendues * ','Niveau et importance de chaque compétence')}<div id="pskills" class="col" style="gap:12px"></div><span class="errm" id="e-sk"></span>
+<div class="row"><input class="in" id="p-sk" placeholder="Ajouter une compétence (Entrée)" list="sk-list2"><button type="button" class="btn bs" data-act="addpsk">${ic('plus',18)}</button></div>
+<datalist id="sk-list2">${['JavaScript','React','Node.js','SQL','TypeScript','CSS','PHP','Docker','Linux','Git','Travail en équipe','Tests unitaires'].map(x=>`<option value="${x}">`).join('')}</datalist>
+<div class="row wrap" style="background:var(--vs);border-radius:12px;padding:12px;gap:8px">${ic('spark',18)}<b class="sm" style="color:var(--vioT)">PASS-IA suggère :</b>${['Git','API REST','Méthodes agiles','SQL'].map(k=>`<button type="button" class="chip cv" style="background:var(--card);cursor:pointer" data-act="sugg" data-k="${k}">+ ${k}</button>`).join('')}</div></div></div>
+<div class="col" style="gap:16px;position:sticky;top:24px"><div class="card col" style="gap:12px"><div class="row">${tile('spark','v',36)}<h3>Estimation en direct</h3></div><div id="est"></div></div>
+<div class="card col" style="gap:12px;background:var(--gs);border:0"><span class="row sm" style="color:var(--gt)">${ic('bulb',18)}<b>Conseil</b></span><p class="sm">Ne pas exiger de diplôme précis élargit votre vivier de 38 %, à compétences égales.</p></div>
+<button class="btn bp blg bw" type="submit">Publier et voir les candidats ${ic('ar',18)}</button><button class="btn bs bw" type="button" data-act="pubdraft">Enregistrer le brouillon</button></div></form>`)}
+function renderPub(){const el=document.getElementById('pskills');if(!el)return;
+ el.innerHTML=draft.sk.length?draft.sk.map((s,i)=>`<div class="row wrap" style="background:var(--sub);border-radius:10px;padding:12px 16px;gap:12px"><b class="sm" style="flex:1">${esc(s[0])}</b><select class="in" style="width:auto;min-height:38px" data-act="lvl" data-i="${i}" aria-label="Niveau">${[1,2,3].map(l=>`<option value="${l}" ${s[1]===l?'selected':''}>${LV[l]}</option>`).join('')}</select><button type="button" class="chip ${s[2]?'cv':'cn'}" style="cursor:pointer;min-height:32px" data-act="imp" data-i="${i}">${s[2]?'Indispensable':'Souhaité'}</button><button type="button" class="ib" style="width:36px;height:36px" data-act="delpsk" data-i="${i}" aria-label="Retirer">${ic('trash',16)}</button></div>`).join(''):'<div class="empty sm">Ajoutez au moins deux compétences.</div>';
+ const o={sk:draft.sk},R=ranked(o),req=draft.sk.filter(s=>s[2]).length,pool=Math.max(4,Math.round(150/(1+.28*req+.08*draft.sk.length)*(draft.dip?.62:1)));
+ document.getElementById('est').innerHTML=`<b style="font-size:48px;color:var(--vioT);line-height:1">${pool}</b><p class="sm mut">profils juniors compatibles à plus de 75 % dans votre région</p>${draft.dip?`<p class="xs" style="color:var(--ot)">${ic('alert',14)} Exiger un diplôme réduit votre vivier.</p>`:''}<span class="lbl" style="margin-top:6px">Meilleurs profils pour cette offre</span>${R.slice(0,3).map(r=>`<div class="row sm">${av(r.c.ini,32)}<span style="flex:1">${r.c.n}</span>${chip(r.s+' %',r.s>=85?'cg':'cv')}</div>`).join('')}`}
+
+function profile(id){const c=CANDS.find(x=>x.id===id);if(!c)return eDash();const o=entOffer(),s=cScore(c,o),st=S.contact[id];
+return shell('ent','candidat-am',`<div class="crumb"><button data-go="recruteur">Candidats recommandés</button>${ic('cr',14)}${c.n}</div>
+<div class="card row wrap" style="gap:24px">${av(c.ini,80)}<div class="col" style="gap:8px;flex:1;min-width:240px"><h1>${c.n}</h1><p class="mut">${c.role} · ${c.city} · ${c.avail}</p><div class="chips">${chip('Profil vérifié','cg')}${S.short[id]?chip('Présélectionné'):''}<span class="chip cn">${ic(st==='ok'?'eye':'lock',14)} ${st==='ok'?'Coordonnées partagées':'Coordonnées masquées'}</span></div></div>
+<div class="row wrap"><button class="btn bs" data-act="short" data-id="${id}">${ic('bm',18)} ${S.short[id]?'Présélectionné':'Présélectionner'}</button>${st?`<button class="btn bok blg" disabled style="background:var(--gs)!important;color:var(--gt)!important">${ic(st==='ok'?'cc':'clock',18)} ${st==='ok'?'Entretien accepté':'Demande envoyée'}</button>`:`<button class="btn bp blg" data-act="contact" data-id="${id}">${ic('cal',18)} Proposer un entretien</button>`}</div></div>
+<div class="row wrap" style="gap:8px"><span class="sm mut">Autres candidats :</span>${CANDS.filter(x=>x.id!==id).map(x=>`<button class="chip cn" style="cursor:pointer;min-height:32px" data-go="candidat-${x.id}">${x.n}</button>`).join('')}</div>
+<div class="grid gside" style="align-items:start"><div class="col" style="gap:24px"><div class="card col" style="gap:12px"><h3>Présentation</h3><p class="sm">${c.bio}</p></div>
+<div class="card col" style="gap:16px"><h3>Parcours et expériences</h3>${c.exps.map((e,i)=>`<div class="row" style="align-items:flex-start;gap:16px"><span style="width:12px;height:12px;border-radius:50%;margin-top:4px;flex:none;background:${i?'var(--lav)':'var(--vio)'}"></span><div><b class="sm">${e[0]}</b><p class="xs mut">${e[1]}</p><p class="sm">${e[2]}</p></div></div>`).join('')}</div>
+<div class="card col" style="gap:12px"><h3>Formations et certifications</h3>${c.forms.map(f=>`<div class="row">${tile(f[0],'g',36)}<b class="sm" style="flex:1">${f[1]}</b><span class="xs mut">${f[2]}</span></div>`).join('')}</div>
+<div class="grid g2"><div class="card col" style="gap:12px"><h3>Compétences techniques</h3>${Object.entries(c.sk).map(([n,l])=>`<div class="col" style="gap:8px"><div class="row sp"><span class="sm" style="font-weight:500">${n}</span>${lvChip(l)}</div>${bar([0,35,62,88][l],l>=3?'g':'')}</div>`).join('')}</div>
+<div class="card col" style="gap:12px"><h3>Compétences transversales</h3><div class="chips">${c.soft.map(k=>chip(k,'cg')).join('')}</div><p class="xs mut">Évaluées à partir des expériences et d’un questionnaire de mise en situation.</p><b class="sm">Compétences transférables</b>${c.transf.map(t=>`<div class="li xs" style="color:var(--vioT)">${ic('rep',16)}<span style="color:var(--ink)">${t}</span></div>`).join('')}</div></div></div>
+<div class="col" style="gap:16px"><div class="card col" style="gap:12px">${head('Compatibilité avec l’offre',esc(o.t)+' · '+esc(o.ct))}<div class="row" style="gap:16px">${ring(s,104,s>=85?'var(--gr)':'var(--vio)')}<p class="sm mut">Couvre ${o.sk.filter(([n,l])=>(c.sk[n]||0)>=l).length} des ${o.sk.length} compétences demandées.</p></div>
+${o.sk.map(([n,l,r])=>{const v=c.sk[n]||0,ok=v>=l;return `<div class="row sm" style="color:${ok?'var(--gt)':v?'var(--vioT)':'var(--ot)'}">${ic(ok?'cc':'alert',18)}<span style="flex:1;color:var(--ink)">${n}${r?' <span class="xs mut">· indispensable</span>':''}</span><b class="xs">${ok?'Couverte':v?'Partielle':'À acquérir'}</b></div>`}).join('')}</div>
+<div class="card col" style="gap:12px"><div class="row">${tile('trend','v',36)}<h3>Potentiel d’évolution</h3></div>${c.pot.map(p=>`<div class="col" style="gap:8px"><div class="row sp sm"><span style="font-weight:500">${p[0]}</span><b style="color:var(--vioT)">${p[1]} %</b></div>${bar(p[1])}</div>`).join('')}<p class="xs mut">Axes de progression : ${c.grow.join(', ')}.</p></div>
+<div class="card dark col" style="gap:12px"><span class="row sm" style="color:#EBE7FF">${ic('shield',18)}<b style="color:#fff">Données protégées</b></span>
+<div class="${st==='ok'?'':'mask'} col sm" style="gap:8px" aria-hidden="${st!=='ok'}"><span class="row">${ic('mail',16)} ${c.ini.toLowerCase()}.${c.n.split(' ')[1].toLowerCase()}@exemple.fr</span><span class="row">${ic('phone',16)} 06 •• •• 42 18</span></div>
+<p class="xs mut">${st==='ok'?'Le candidat a accepté votre demande : ses coordonnées sont visibles.':st?'Demande envoyée. Les coordonnées seront visibles dès que le candidat l’aura acceptée.':'E-mail et téléphone ne sont partagés qu’après acceptation de votre demande d’entretien par le candidat.'}</p>
+${st==='pending'?`<button class="btn bi" data-act="accept" data-id="${id}">Simuler l’accord du candidat</button>`:''}</div></div></div>`)}
+
+/* ---------- Routeur ---------- */
+const CAND=['tableau-de-bord','diagnostic','resultats','offres','formation'],ENT=['recruteur','publier'];
+function view(h){if(h.startsWith('offre-'))return['cand',()=>offerDetail(h.slice(6))];if(h.startsWith('candidature-'))return['cand',()=>applied(h.slice(12))];if(h.startsWith('candidat-'))return['ent',()=>profile(h.slice(9))];
+ const M={'accueil':home,'connexion-candidat':()=>auth('cand'),'connexion-entreprise':()=>auth('ent'),'tableau-de-bord':cDash,'diagnostic':diag,'resultats':results,'offres':offers,'formation':training,'recruteur':eDash,'publier':publish};
+ return[CAND.includes(h)?'cand':ENT.includes(h)?'ent':null,M[h]||home]}
+function render(scroll=true){let h=location.hash.slice(1)||'accueil';let[need,fn]=view(h);
+ if(need&&S.role!==need){S.pending=h;h=need==='cand'?'connexion-candidat':'connexion-entreprise';try{history.replaceState(null,'','#'+h)}catch(x){}fn=view(h)[1]}
+ document.getElementById('app').innerHTML=fn();document.title=(h==='accueil'?'':(document.querySelector('h1')?.textContent||'')+' · ')+'PASS-IA';
+ renderOffers();renderPub();animate(document);if(scroll)window.scrollTo(0,0);renderDemo()}
+function animate(root){requestAnimationFrame(()=>requestAnimationFrame(()=>{root.querySelectorAll('.rg').forEach(c=>c.style.strokeDashoffset=c.dataset.off);root.querySelectorAll('.bar>i[data-w]').forEach(b=>b.style.width=b.dataset.w)}))}
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+window.addEventListener('hashchange',()=>render());
+
+/* ---------- Toasts, modales ---------- */
+function toast(t,s='',k='cc'){const el=document.createElement('div');el.className='toast';el.innerHTML=`<span style="color:#EBE7FF">${ic(k)}</span><div><b class="sm">${t}</b>${s?`<p class="xs" style="color:#EBE7FF">${s}</p>`:''}</div>`;document.getElementById('toasts').append(el);setTimeout(()=>el.remove(),4200)}
+function modal(html){document.getElementById('layer').innerHTML=`<div class="modal-bg" data-act="closebg"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;setTimeout(()=>document.querySelector('.modal input,.modal textarea,.modal button')?.focus(),30)}
+const closeM=()=>document.getElementById('layer').innerHTML='';
+function loader(steps,done){document.getElementById('layer').innerHTML=`<div class="loader"><div class="card col" style="width:min(440px,100%);gap:16px;align-items:center;text-align:center;padding:32px"><span class="tile t-v spin" style="width:56px;height:56px;border-radius:50%">${ic('spark',26)}</span><h2 id="ls">${steps[0]}</h2><div style="width:100%" class="bar"><i id="lb" style="width:0;transition:width .7s"></i></div><p class="xs mut">Analyse sémantique de votre parcours</p></div></div>`;
+ let i=0;const t=setInterval(()=>{i++;document.getElementById('lb').style.width=(i/steps.length*100)+'%';if(i<steps.length)document.getElementById('ls').textContent=steps[i];else{clearInterval(t);setTimeout(()=>{closeM();done()},450)}},750)}
+const today=()=>{const d=new Date();return d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+
+/* ---------- Menu de démonstration ---------- */
+function renderDemo(){document.getElementById('demo').innerHTML=`<button class="btn bs" data-act="demo" aria-expanded="false" style="min-height:40px">${ic('play',14)} Démo</button><div class="card menu" id="dmenu" hidden>
+<p class="xs mut" style="padding:8px 12px">Accès direct aux écrans · données fictives</p>${[['accueil','Accueil',null],['tableau-de-bord','Candidat · Tableau de bord','cand'],['diagnostic','Candidat · Profil IA','cand'],['resultats','Candidat · Résultats','cand'],['offres','Candidat · Offres','cand'],['offre-ts','Candidat · Détail d’une offre','cand'],['formation','Candidat · Formation','cand'],['recruteur','Entreprise · Tableau de bord','ent'],['publier','Entreprise · Publier une offre','ent'],['candidat-am','Entreprise · Profil candidat','ent']].map(x=>`<button data-act="jump" data-h="${x[0]}" data-r="${x[2]||''}">${x[1]}</button>`).join('')}
+<button data-act="install">${ic('dl',14)} Installer l’application</button><button data-act="pwa">${ic('dl',14)} Télécharger le pack PWA</button><button data-act="reset" style="color:#E51F3B">${ic('refresh',14)} Réinitialiser la démonstration</button></div>`}
+
+/* ---------- Événements ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-act],[data-scroll]');
+ if(!e.target.closest('#pop,[data-act=bell]')){const p=document.getElementById('pop');if(p)p.hidden=true}
+ if(!e.target.closest('#demo')){const m=document.getElementById('dmenu');if(m)m.hidden=true}
+ if(!t)return;
+ if(t.dataset.scroll){const el=document.getElementById(t.dataset.scroll);el&&el.scrollIntoView({behavior:'smooth'});document.getElementById('nl')?.classList.remove('open');return}
+ const a=t.dataset.act;
+ if(a==='save'){e.stopPropagation();S.saved[t.dataset.id]=!S.saved[t.dataset.id];save();toast(S.saved[t.dataset.id]?'Offre sauvegardée':'Offre retirée des favoris','',S.saved[t.dataset.id]?'bm':'x');location.hash.startsWith('#offre-')?render(false):renderOffers();return}
+ if(t.dataset.go&&!a){e.preventDefault();go(t.dataset.go);return}
+ const id=t.dataset.id;
+ switch(a){
+ case'burger':document.getElementById('nl').classList.toggle('open');break;
+ case'authmode':{const up=t.dataset.m==='up';t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));document.getElementById('f-name').hidden=!up;document.getElementById('f-cgu').hidden=!up;document.getElementById('a-sub').textContent=up?'Créer mon compte':'Se connecter';break}
+ case'logout':S.role=null;save();toast('Vous êtes déconnecté','À bientôt sur PASS-IA','out');go('accueil');break;
+ case'bell':{const p=document.getElementById('pop');p.hidden=!p.hidden;t.setAttribute('aria-expanded',!p.hidden);if(!S.notifRead){S.notifRead=true;save();t.querySelector('.dot')?.remove()}break}
+ case'delcv':S.cv=null;save();render(false);break;
+ case'addexp':modal(`<h2>Ajouter une expérience</h2><form id="f-exp" class="col"><div class="field"><label for="x1">Intitulé du poste *</label><input class="in" id="x1" required placeholder="ex. Assistante de projet"></div><div class="field"><label for="x2">Entreprise, lieu et dates</label><input class="in" id="x2" placeholder="ex. Association Solidaire · Lille · 2023"></div><div class="field"><label for="x3">Ce que vous y avez fait</label><textarea class="in" id="x3" placeholder="Missions, outils, résultats… L’IA y repère vos compétences transférables."></textarea></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn bg" data-act="close">Annuler</button><button class="btn bp">Ajouter</button></div></form>`);break;
+ case'addform':modal(`<h2>Ajouter une formation ou certification</h2><form id="f-form" class="col"><div class="field"><label for="y1">Intitulé *</label><input class="in" id="y1" required placeholder="ex. Certification Google Analytics"></div><div class="field"><label for="y2">Organisme et année</label><input class="in" id="y2" placeholder="ex. Google · 2026"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn bg" data-act="close">Annuler</button><button class="btn bp">Ajouter</button></div></form>`);break;
+ case'delexp':S.exps.splice(+t.dataset.i,1);save();render(false);break;
+ case'delform':S.forms.splice(+t.dataset.i,1);save();render(false);break;
+ case'delskill':delete S.skills[t.dataset.k];save();render(false);break;
+ case'draft':save();toast('Brouillon enregistré','Vous pourrez reprendre votre diagnostic plus tard');break;
+ case'analyse':runAnalysis();break;
+ case'abortai':if(window._ctl)window._ctl.abort();break;
+ case'depth':S.model.depth=t.dataset.v;save();document.getElementById('mcard').outerHTML=modelCard();break;
+ case'resetprompt':S.model.prompt=DEF_PROMPT;save();document.getElementById('mcard').outerHTML=modelCard();toast('Consignes rétablies');break;
+ case'install':installModal();break;
+ case'dinstall':CAP.desktop.install.request().then(r=>{closeM();toast(r==='installed'?'Installation lancée':'Installation annulée','',r==='installed'?'cc':'x')}).catch(x=>toast('Installation impossible',x.message,'alert'));break;
+ case'dopen':CAP.desktop.install.open().catch(()=>{});break;
+ case'pwanative':window._bip.prompt();window._bip=null;closeM();break;
+ case'pwa':buildPack(t);break;
+ case'resetf':S.filt={q:'',job:'',city:'',ct:'',sort:'score'};save();render(false);break;
+ case'alert':toast('Alerte activée','Vous serez prévenu des nouvelles offres compatibles à plus de 80 %','bell');break;
+ case'apply':{const o=OFFERS.find(x=>x.id===id);modal(`<h2>Postuler chez ${o.co}</h2><p class="sm mut">${o.t} · compatibilité de ${score(o)} %</p><form id="f-apply" data-id="${id}" class="col">
+ <div class="row" style="border:1px solid var(--bd);border-radius:12px;padding:12px">${tile('file','g',36)}<div style="flex:1"><b class="sm">${S.cv?esc(S.cv.n):'Profil PASS-IA uniquement'}</b><p class="xs mut">${S.cv?'CV joint automatiquement':'Aucun CV importé'}</p></div></div>
+ <div class="field"><label for="m1">Message au recruteur (facultatif)</label><textarea class="in" id="m1">Bonjour, votre offre correspond à mon parcours en alternance sur React et à mon intérêt pour l’accessibilité. Je serais ravie d’échanger avec votre équipe.</textarea></div>
+ <label class="row sm" style="gap:12px;align-items:flex-start"><input type="checkbox" id="m2" style="width:18px;height:18px;margin-top:2px"> J’accepte de partager mon profil de compétences, mon CV et mes coordonnées avec ${o.co} pour cette candidature.</label><span class="errm" id="e-m2"></span>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn bg" data-act="close">Annuler</button><button class="btn bp">${ic('send',18)} Envoyer ma candidature</button></div></form>`);break}
+ case'course':{const c=COURSES.find(x=>x.id===id);S.courses[id]=Math.min(4,S.courses[id]+1);
+  if(S.courses[id]===4){S.skills[c.skill]=2;const n=OFFERS.filter(o=>o.miss.includes(c.skill)).length;toast('Nouvelle compétence : '+c.skill,n?'Vos scores augmentent sur '+n+' offre'+(n>1?'s':''):'Ajoutée à votre profil','award')}else toast('Étape validée',c.parts[S.courses[id]-1]);save();render(false);break}
+ case'pick':S.entSel=id;save();render(false);document.querySelector('#entsel')?.scrollIntoView({behavior:'smooth',block:'center'});break;
+ case'short':S.short[id]=!S.short[id];save();toast(S.short[id]?'Candidat présélectionné':'Retiré de la présélection','',S.short[id]?'bm':'x');render(false);break;
+ case'contact':{const c=CANDS.find(x=>x.id===id);modal(`<h2>Proposer un entretien à ${c.n}</h2><p class="sm mut">Le candidat reçoit votre demande et choisit de partager ses coordonnées.</p><form id="f-contact" data-id="${id}" class="col"><span class="lbl">Créneaux proposés</span>
+ ${['Mardi 15 décembre · 10:00','Mercredi 16 décembre · 14:30','Jeudi 17 décembre · 11:00'].map((s,i)=>`<label class="row sm" style="border:1px solid var(--bd);border-radius:10px;padding:12px"><input type="checkbox" ${i<2?'checked':''} style="width:18px;height:18px"> ${s}</label>`).join('')}
+ <div class="field"><label for="c1">Message</label><textarea class="in" id="c1">Bonjour ${c.n.split(' ')[0]}, votre profil correspond à notre offre « ${esc(entOffer().t)} ». Seriez-vous disponible pour un premier échange de 30 minutes ?</textarea></div>
+ <div class="row" style="justify-content:flex-end"><button type="button" class="btn bg" data-act="close">Annuler</button><button class="btn bp">${ic('send',18)} Envoyer la demande</button></div></form>`);break}
+ case'accept':S.contact[id]='ok';save();toast('Demande acceptée','Les coordonnées du candidat sont maintenant visibles','eye');render(false);break;
+ case'ct':draft.ct=t.dataset.v;t.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));break;
+ case'dip':draft.dip=!draft.dip;t.setAttribute('aria-pressed',draft.dip);renderPub();break;
+ case'imp':draft.sk[+t.dataset.i][2]=draft.sk[+t.dataset.i][2]?0:1;renderPub();break;
+ case'delpsk':draft.sk.splice(+t.dataset.i,1);renderPub();break;
+ case'addpsk':addPsk();break;
+ case'sugg':addPsk(t.dataset.k);break;
+ case'cancelpub':draft=null;go('recruteur');break;
+ case'pubdraft':{syncDraft();if(!draft.t){err('e-t','Indiquez un intitulé pour enregistrer le brouillon.');break}S.ent.push({id:'o'+Date.now(),t:draft.t,ct:draft.ct,city:draft.city,st:'Brouillon',date:'—',dip:draft.dip,sk:draft.sk});draft=null;save();toast('Brouillon enregistré','Retrouvez-le dans vos offres publiées');go('recruteur');break}
+ case'close':closeM();break;
+ case'closebg':if(e.target===t)closeM();break;
+ case'demo':{const m=document.getElementById('dmenu');m.hidden=!m.hidden;break}
+ case'jump':if(t.dataset.r)S.role=t.dataset.r;save();go(t.dataset.h);break;
+ case'reset':closeM();try{localStorage.removeItem('passia-demo-v1')}catch(x){}S=DEF();draft=null;toast('Démonstration réinitialisée');go('accueil');break}
+});
+const err=(id,m)=>{const el=document.getElementById(id);if(el)el.textContent=m};
+function syncDraft(){if(!draft)return;const v=k=>document.getElementById(k)?.value??'';draft.t=v('p-t').trim();draft.city=v('p-city');draft.remote=v('p-rem');draft.desc=v('p-d')}
+function addPsk(k){const inp=document.getElementById('p-sk');k=(k||inp.value).trim();if(!k)return;if(draft.sk.some(s=>s[0].toLowerCase()===k.toLowerCase())){toast('Compétence déjà ajoutée',k,'alert');return}draft.sk.push([k,2,0]);inp.value='';err('e-sk','');renderPub()}
+document.addEventListener('change',e=>{const t=e.target;
+ if(['job','city','ct','sort'].includes(t.id)){S.filt[t.id]=t.value;save();renderOffers()}
+ if(t.id==='entsel'){S.entSel=t.value;save();render(false)}
+ if(t.dataset.act==='lvl'){draft.sk[+t.dataset.i][1]=+t.value;renderPub()}
+ if(t.id==='cvf'&&t.files[0])takeCv(t.files[0]);
+ if(t.name==='model'){S.model.id=t.value;save();document.getElementById('mcard').outerHTML=modelCard()}});
+document.addEventListener('input',e=>{if(e.target.id==='mprompt'){S.model.prompt=e.target.value;save()}if(e.target.id==='mendp'){S.model.endpoint=e.target.value.trim();save()}if(e.target.id==='cvtxt'){S.cvText=e.target.value.slice(0,20000);save()}if(e.target.id==='q'){S.filt.q=e.target.value;save();renderOffers()}if(e.target.classList.contains('err'))e.target.classList.remove('err')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();const m=document.getElementById('dmenu');if(m)m.hidden=true}
+ if(e.key==='Enter'&&e.target.id==='p-sk'){e.preventDefault();addPsk()}
+ if((e.key==='Enter'||e.key===' ')&&e.target.matches('article.offer,#dz')){e.preventDefault();e.target.id==='dz'?document.getElementById('cvf').click():go(e.target.dataset.go)}});
+async function extractText(f){const ext=f.name.split('.').pop().toLowerCase();
+ if(ext==='txt')return await f.text();
+ if(ext==='pdf'){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await loadJS(V+'pdf.min.js');const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';const pdf=await L.getDocument({data:await f.arrayBuffer()}).promise;let out='';for(let i=1;i<=Math.min(pdf.numPages,8);i++){const pg=await pdf.getPage(i);const c=await pg.getTextContent();out+=c.items.map(x=>x.str).join(' ')+'\n'}return out}
+ if(ext==='docx'){await loadJS('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');const r=await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});return r.value}
+ return ''}
+function takeCv(f){if(!/\.(pdf|docx|txt)$/i.test(f.name)){toast('Format non pris en charge','Importez un fichier PDF, DOCX ou TXT','alert');return}
+ if(f.size>5*1024*1024){toast('Fichier trop volumineux','5 Mo maximum','alert');return}
+ const job=extractText(f).catch(()=>'');
+ loader(['Import du fichier…','Lecture du contenu…','Repérage des compétences…'],async()=>{const txt=((await job)||'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();S.cv={n:f.name,s:Math.max(1,Math.round(f.size/1024))+' Ko'};S.cvText=txt.slice(0,20000);save();render(false);
+  if(txt.length>80)toast('CV importé',txt.length.toLocaleString('fr-FR')+' caractères lus','file');else{toast('CV importé, texte non lu','Collez le texte du CV dans le champ prévu','alert');document.getElementById('cvd')?.setAttribute('open','')}})}
+function parseJSON(t){t=String(t||'').replace(/```json|```/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Réponse illisible');return JSON.parse(t.slice(a,b+1))}
+const arr=v=>Array.isArray(v)?v:[];const str=v=>typeof v==='string'?v.slice(0,200):String(v??'').slice(0,200);
+function applyAI(j,label){const tech={};arr(j.techniques).slice(0,10).forEach(x=>{const n=str(x&&x.nom).trim();if(n)tech[n]=Math.max(1,Math.min(3,Math.round(+x.niveau||2)))});
+ if(Object.keys(tech).length)S.skills=tech;const soft=arr(j.transversales).slice(0,6).map(x=>({nom:str(x&&x.nom),preuve:str(x&&x.preuve)})).filter(x=>x.nom);if(soft.length)S.soft=soft.map(x=>x.nom);
+ S.ai={model:label,profil:str(j.profil)||'Profil junior tech',resume:str(j.resume),score:Math.max(0,Math.min(100,Math.round(+j.score||0)))||null,soft,
+  transf:arr(j.transferables).slice(0,4).map(x=>({de:str(x&&x.de),vers:str(x&&x.vers)})).filter(x=>x.de),forts:arr(j.points_forts).slice(0,3).map(x=>({titre:str(x&&x.titre),detail:str(x&&x.detail)})).filter(x=>x.titre),
+  dev:arr(j.a_developper).slice(0,4).map(x=>({nom:str(x&&x.nom),raison:str(x&&x.raison)})).filter(x=>x.nom),metiers:arr(j.metiers).slice(0,4).map(x=>({titre:str(x&&x.titre),compatibilite:+x.compatibilite||0})).filter(x=>x.titre),recos:arr(j.recommandations).slice(0,3).map(str).filter(Boolean)};
+ S.diagDate=today();save()}
+async function runAnalysis(){const m=S.model,pv=prov(m.id),text=(S.cvText||'').trim(),label=mLabel(m.id);
+ const simulate=msg=>{if(msg)toast(msg[0],msg[1],'alert');loader(['Lecture de votre CV…','Extraction des compétences…','Repérage des compétences transférables…','Comparaison avec 24 offres…'],()=>{S.ai=null;S.diagDate=today();save();go('resultats');toast('Diagnostic terminé (simulation)','Score global : '+Math.min(99,78+KEYS.filter(has).length*4)+'/100','spark')})};
+ if(pv==='demo')return simulate();
+ if(pv==='claude'&&!CAP.sample)return simulate(['Claude indisponible ici','Analyse simulée utilisée']);
+ if(pv==='mistral'&&ON_CLAUDE){toast('Mistral fonctionne dans la version hébergée','Sur claude.ai, le site ne peut pas joindre l’API Mistral : déployez le pack PWA','alert');return}
+ if(text.length<80){toast('Texte du CV introuvable','Importez un PDF, DOCX ou TXT lisible, ou collez le texte du CV','alert');document.getElementById('cvd')?.setAttribute('open','');return}
+ const ctl=new AbortController();window._ctl=ctl;
+ document.getElementById('layer').innerHTML=`<div class="loader"><div class="card col" style="width:min(480px,100%);gap:16px;align-items:center;text-align:center;padding:32px"><span class="tile t-v spin" style="width:56px;height:56px;border-radius:50%">${ic('spark',26)}</span><h2>Analyse en cours</h2><p class="sm mut">${esc(label)} lit votre CV et évalue vos compétences…</p><pre id="ai-live" class="xs mut" style="margin:0;width:100%;height:96px;overflow:hidden;white-space:pre-wrap;text-align:left;background:var(--sub);border-radius:12px;padding:12px"></pre><button class="btn bs" data-act="abortai">Annuler</button></div></div>`;
+ const extra='Expériences saisies par le candidat : '+S.exps.map(e=>e.join(' — ')).join(' | ')+'\nFormations saisies : '+S.forms.map(f=>f[1]+' ('+f[2]+')').join(' | ');
+ const body=FORMAT+'\n\n'+extra+'\n\nCV du candidat (entre les balises) :\n<cv>\n'+text.slice(0,16000)+'\n</cv>';
+ try{let out,used=label;
+  if(pv==='mistral'){const live=document.getElementById('ai-live');if(live)live.textContent='Connexion au service d’analyse Mistral…';
+   const r=await fetch(m.endpoint||'/api/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:m.id,depth:m.depth,system:m.prompt,prompt:body}),signal:ctl.signal});
+   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Le service a répondu '+r.status+'. Vérifiez qu’il est déployé et que la clé API est configurée.'));
+   out=j.text;if(j.model)used=label+' ('+j.model+')'}
+  else{const r=await CAP.sample(m.prompt+'\n\n'+body,{model:m.id,modelTier:m.depth==='high'?'complex':m.depth==='low'?'quick':'default',effort:m.depth,signal:ctl.signal,cache:false,onText:({text})=>{const el=document.getElementById('ai-live');if(el)el.textContent=String(text).slice(-420)}});
+   out=r.text;if(r&&r.modelApplied&&r.modelApplied.model)used=mLabel(r.modelApplied.model)}
+  applyAI(parseJSON(out),used);closeM();go('resultats');toast('Analyse terminée','Par '+used,'spark')}
+ catch(e){closeM();if(ctl.signal.aborted){toast('Analyse annulée','','x');return}
+  const c=e&&e.code;toast(c==='not_granted'?'Accès à Claude refusé':c==='rate_limited'?'Trop de demandes':'L’analyse a échoué',c==='not_granted'?'Choisissez un autre modèle ou le mode démo':c==='rate_limited'?'Réessayez dans un instant':(e&&e.message==='Failed to fetch'?'Service d’analyse injoignable : vérifiez son adresse':(e&&e.message)||'Réponse illisible'),'alert')}}
+async function installModal(){const d=CAP.desktop;let st='unavailable';try{st=d&&d.install?await d.install.state():'unavailable'}catch(e){}
+ modal(`<div class="row sp"><h2>Installer PASS-IA</h2><button class="ib" data-act="close" aria-label="Fermer">${ic('x',18)}</button></div>
+ ${window._bip?`<div class="card col" style="gap:12px;box-shadow:none"><div class="row">${tile('dl','v',40)}<div><b>Application web (PWA)</b><p class="xs mut">Installez PASS-IA sur cet appareil depuis votre navigateur.</p></div></div><button class="btn bp" data-act="pwanative">Installer l’application</button></div>`:''}
+ <div class="card col" style="gap:12px;box-shadow:none"><div class="row">${tile('layout','v',40)}<div><b>Application de bureau</b><p class="xs mut">Une fenêtre et une icône à part, installée depuis l’application Claude pour ordinateur.</p></div></div>
+ ${st==='available'?`<button class="btn bp" data-act="dinstall">${ic('dl',18)} Installer comme application</button>`:st==='installed'&&d.install.open?`<button class="btn bp" data-act="dopen">Ouvrir l’application</button>`:st==='installed'?`<p class="xs" style="color:var(--gt)">${ic('cc',14)} Déjà installée sur cet ordinateur.</p>`:`<p class="xs mut">Ouvrez ce site dans l’application Claude pour ordinateur pour l’installer en un clic.</p>`}</div>
+ <div class="card col" style="gap:12px;box-shadow:none"><div class="row">${tile('dl','g',40)}<div><b>Pack PWA à héberger (.zip)</b><p class="xs mut">Site autonome qui fonctionne hors ligne : manifeste, service worker et icônes inclus.</p></div></div>
+ <button class="btn bs" data-act="pwa" ${CAP.downloads?'':'disabled'}>${ic('dl',18)} Télécharger le pack PWA</button>${CAP.downloads?'':'<p class="xs mut">Le téléchargement n’est pas disponible dans cette vue.</p>'}
+ <ol class="xs mut" style="margin:0;padding-left:16px;display:grid;gap:4px"><li>Décompressez le pack et déposez le dossier sur Netlify Drop ou GitHub Pages (une adresse en https est nécessaire).</li><li>Ouvrez cette adresse dans Chrome, Edge ou Safari.</li><li>Cliquez sur l’icône d’installation de la barre d’adresse (sur iPhone : Partager, puis « Sur l’écran d’accueil »).</li></ol></div>`)}
+const SW=String.raw`const C='passia-v1';const A=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();if(res.ok&&(e.request.url.startsWith(self.location.origin)||/fonts\.(googleapis|gstatic)\.com|cdnjs\.cloudflare\.com/.test(e.request.url)))caches.open(C).then(c=>c.put(e.request,cp));return res}).catch(()=>caches.match('./index.html'))))});`;
+const README=`PASS-IA — Application web progressive (PWA)
+
+Contenu du pack
+- index.html : le site complet (prototype interactif, données fictives de démonstration)
+- manifest.webmanifest : nom, couleurs et icônes de l'application
+- sw.js : service worker (fonctionnement hors ligne après la première visite)
+- icon-192.png, icon-512.png, apple-touch-icon.png : icônes
+
+Mettre en ligne (2 minutes)
+1. Décompressez ce dossier.
+2. Sans IA : déposez le dossier sur https://app.netlify.com/drop (ou GitHub Pages).
+   Avec l'analyse Mistral : déployez avec Git ou la commande « netlify deploy --prod » (voir MISTRAL-LISEZ-MOI.txt), car Netlify Drop n'exécute pas les fonctions serveur.
+3. Ouvrez l'adresse https obtenue.
+
+Installer
+- Ordinateur (Chrome, Edge) : icône « Installer » dans la barre d'adresse, ou bouton « Installer » du site.
+- Android : menu ⋮ > Installer l'application.
+- iPhone / iPad (Safari) : Partager > Sur l'écran d'accueil.
+
+Analyse de CV avec Mistral AI : voir le fichier MISTRAL-LISEZ-MOI.txt (fonction serveur netlify/functions/analyse.mjs, clé API à placer dans la variable MISTRAL_API_KEY).
+Un service worker ne fonctionne pas en ouvrant index.html directement depuis le disque : il faut une adresse https (ou localhost).`;
+function pageSource(){const c=document.documentElement.cloneNode(true);c.removeAttribute('data-theme');c.removeAttribute('style');
+ ['app','layer','toasts','demo'].forEach(id=>{const e=c.querySelector('#'+id);if(e)e.innerHTML=''});
+ const keep=['app','layer','toasts','demo','app-js'];[...c.querySelector('body').children].forEach(e=>{if(!keep.includes(e.id)&&e.tagName!=='STYLE')e.remove()});
+ [...c.querySelector('head').children].forEach(e=>{if(e.tagName==='SCRIPT'||(e.tagName==='LINK'&&!/fonts\.(googleapis|gstatic)/.test(e.getAttribute('href')||'')))e.remove()});
+ c.querySelector('head').insertAdjacentHTML('beforeend','<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FAF9FF"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PASS-IA">');
+ const reg=document.createElement('script');reg.textContent='if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js")});';c.querySelector('body').append(reg);
+ return '<!DOCTYPE html>\n'+c.outerHTML}
+const MISTRAL_FILES={"netlify/functions/analyse.mjs": "// PASS-IA — fonction serveur d'analyse de CV avec Mistral AI (Netlify Functions)\n// La clé API reste côté serveur : définissez la variable d'environnement MISTRAL_API_KEY dans Netlify.\nconst ALLOWED_MODELS = ['mistral-small-latest', 'mistral-medium-latest', 'mistral-large-latest'];\nconst MAX_TOKENS = { low: 1800, medium: 2500, high: 4000 };\n\nexport default async (req) => {\n  if (req.method !== 'POST') return Response.json({ error: 'Méthode non autorisée' }, { status: 405 });\n\n  // N'accepte que les appels venant du site lui-même\n  const origin = req.headers.get('origin');\n  if (origin && new URL(origin).host !== new URL(req.url).host) {\n    return Response.json({ error: 'Origine non autorisée' }, { status: 403 });\n  }\n\n  const key = process.env.MISTRAL_API_KEY;\n  if (!key) return Response.json({ error: 'La variable MISTRAL_API_KEY n’est pas configurée sur le serveur.' }, { status: 500 });\n\n  let body;\n  try { body = await req.json(); } catch { return Response.json({ error: 'Requête invalide' }, { status: 400 }); }\n\n  const model = ALLOWED_MODELS.includes(body.model) ? body.model : 'mistral-small-latest';\n  const system = String(body.system || '').slice(0, 4000);\n  const prompt = String(body.prompt || '').slice(0, 40000);\n  if (prompt.length \u003c 50) return Response.json({ error: 'Texte du CV manquant' }, { status: 400 });\n\n  const r = await fetch('https://api.mistral.ai/v1/chat/completions', {\n    method: 'POST',\n    headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${key}` },\n    body: JSON.stringify({\n      model,\n      messages: [\n        { role: 'system', content: system },\n        { role: 'user', content: prompt }\n      ],\n      response_format: { type: 'json_object' },\n      temperature: 0.2,\n      max_tokens: MAX_TOKENS[body.depth] || MAX_TOKENS.medium\n    })\n  });\n\n  if (!r.ok) {\n    const detail = (await r.text()).slice(0, 300);\n    const msg = r.status === 401 ? 'Clé API Mistral refusée (401) : vérifiez MISTRAL_API_KEY.'\n      : r.status === 429 ? 'Limite de requêtes Mistral atteinte (429) : réessayez dans un instant.'\n      : `Mistral a répondu ${r.status} : ${detail}`;\n    return Response.json({ error: msg }, { status: 502 });\n  }\n\n  const data = await r.json();\n  return Response.json({\n    text: data.choices?.[0]?.message?.content || '',\n    model: data.model,\n    usage: data.usage\n  });\n};\n\nexport const config = { path: '/api/analyse' };\n", "netlify.toml": "[build]\n  publish = \".\"\n  functions = \"netlify/functions\"\n", "MISTRAL-LISEZ-MOI.txt": "PASS-IA — Activer l'analyse de CV avec Mistral AI\n\nPrincipe\nLe navigateur n'appelle jamais Mistral directement : il envoie le CV à /api/analyse,\nune petite fonction serveur (netlify/functions/analyse.mjs) qui ajoute votre clé API\net interroge https://api.mistral.ai/v1/chat/completions en mode JSON.\nVotre clé reste secrète, elle n'apparaît jamais dans le code du site.\n\n1. Créer une clé API Mistral\n   - Créez un compte sur https://console.mistral.ai\n   - Activez un abonnement ou l'offre d'essai, puis « API Keys » > « Create new key ».\n   - Copiez la clé (elle ne s'affiche qu'une fois).\n\n2. Déployer le site avec sa fonction (Netlify)\n   Netlify Drop (glisser-déposer) n'exécute pas les fonctions : utilisez l'une de ces méthodes.\n   a) Avec Git : mettez ce dossier dans un dépôt GitHub, puis sur app.netlify.com :\n      « Add new site » > « Import an existing project » > choisissez le dépôt > « Deploy ».\n   b) En ligne de commande (Node.js installé) :\n        npm install -g netlify-cli\n        netlify login\n        netlify deploy --prod      (dans ce dossier)\n\n3. Ajouter la clé sur Netlify\n   Site configuration > Environment variables > Add a variable\n     Nom    : MISTRAL_API_KEY\n     Valeur : votre clé\n   Puis « Deploys » > « Trigger deploy » pour la prendre en compte.\n\n4. Utiliser\n   Ouvrez le site déployé > espace candidat > Profil IA > « Modèle d'analyse IA »\n   > choisissez Mistral Small, Medium ou Large > « Lancer l'analyse IA ».\n   L'adresse du service est /api/analyse par défaut (modifiable dans la carte).\n\nModèles proposés : mistral-small-latest (rapide), mistral-medium-latest (équilibré),\nmistral-large-latest (le plus approfondi). Pour en ajouter un, complétez ALLOWED_MODELS\ndans analyse.mjs et la liste MODELS dans index.html.\n\nBonnes pratiques\n- Fixez une limite de dépenses dans la console Mistral.\n- La fonction n'accepte que les appels venant du site lui-même.\n- L'IA reste une aide à la décision : affichez toujours les résultats comme des propositions.\n"};
+async function buildPack(btn){if(!CAP.downloads){toast('Téléchargement indisponible dans cette vue','Ouvrez PASS-IA en pleine page sur claude.ai, ou utilisez le pack envoyé dans la conversation','alert');return}btn.disabled=true;const old=btn.innerHTML;btn.innerHTML=ic('refresh',18)+' Préparation du pack…';
+ try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const z=new window.JSZip();z.file('index.html',pageSource());
+  z.file('manifest.webmanifest',JSON.stringify({name:'PASS-IA',short_name:'PASS-IA',description:'Matching par compétences pour les profils juniors de la tech',lang:'fr',start_url:'./index.html',scope:'./',display:'standalone',background_color:'#FAF9FF',theme_color:'#0B1740',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]},null,2));
+  z.file('sw.js',SW);Object.entries(MISTRAL_FILES).forEach(([k,v])=>z.file(k,v));z.file('LISEZ-MOI.txt',README);z.file('icon-192.png',await iconBlob(192));z.file('icon-512.png',await iconBlob(512));z.file('apple-touch-icon.png',await iconBlob(180));
+  const blob=await z.generateAsync({type:'blob'});await CAP.downloads.save({filename:'PASS-IA-PWA.zip',data:blob});toast('Pack PWA téléchargé','Suivez le fichier LISEZ-MOI.txt pour l’installer','dl')}
+ catch(e){toast('Téléchargement non effectué',(e&&e.message)||'','alert')}finally{btn.disabled=false;btn.innerHTML=old}}
+document.addEventListener('dragover',e=>{const d=e.target.closest?.('#dz');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest?.('#dz');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest?.('#dz');if(d){e.preventDefault();d.classList.remove('over');if(e.dataTransfer.files[0])takeCv(e.dataTransfer.files[0])}});
+document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
+ if(f.id==='f-auth'){const kind=f.dataset.kind,mail=document.getElementById('a-mail'),pw=document.getElementById('a-pw');let ok=true;err('e-mail','');err('e-pw','');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value)){err('e-mail','Saisissez une adresse e-mail valide.');mail.classList.add('err');ok=false}
+  if(pw.value.length<6){err('e-pw','Le mot de passe doit contenir au moins 6 caractères.');pw.classList.add('err');ok=false}
+  const up=!document.getElementById('f-name').hidden;if(up&&!document.getElementById('a-cgu').checked){toast('Acceptez les conditions pour créer votre compte','','alert');ok=false}
+  if(!ok)return;S.role=kind;if(kind==='cand'&&up&&document.getElementById('a-name').value.trim())S.name=document.getElementById('a-name').value.trim();save();
+  const dest=S.pending&&view(S.pending)[0]===kind?S.pending:(kind==='cand'?'tableau-de-bord':'recruteur');S.pending=null;toast(up?'Compte créé':'Connexion réussie',kind==='cand'?'Bienvenue sur votre espace candidat':'Bienvenue sur votre espace recruteur');go(dest)}
+ if(f.id==='f-skill'){const n=document.getElementById('sk-n').value.trim();if(!n)return;S.skills[n]=+document.getElementById('sk-l').value;save();render(false);toast('Compétence ajoutée',n)}
+ if(f.id==='f-exp'){const a=document.getElementById('x1').value.trim();if(!a){document.getElementById('x1').classList.add('err');return}S.exps.push([a,document.getElementById('x2').value.trim()||'—',document.getElementById('x3').value.trim()||'—']);save();closeM();render(false);toast('Expérience ajoutée','Relancez l’analyse pour mettre à jour vos compétences')}
+ if(f.id==='f-form'){const a=document.getElementById('y1').value.trim();if(!a){document.getElementById('y1').classList.add('err');return}S.forms.push(['award',a,document.getElementById('y2').value.trim()||'—']);save();closeM();render(false);toast('Formation ajoutée',a)}
+ if(f.id==='f-apply'){if(!document.getElementById('m2').checked){err('e-m2','Votre accord est nécessaire pour transmettre votre candidature.');return}const id=f.dataset.id;S.apps[id]={d:today(),st:'Envoyée'};save();closeM();go('candidature-'+id)}
+ if(f.id==='f-contact'){const id=f.dataset.id;S.contact[id]='pending';save();closeM();toast('Demande d’entretien envoyée','Le candidat sera notifié','send');render(false)}
+ if(f.id==='f-pub'){syncDraft();let ok=true;err('e-t','');err('e-sk','');if(!draft.t){err('e-t','L’intitulé du poste est obligatoire.');document.getElementById('p-t').classList.add('err');ok=false}
+  if(draft.sk.length<2){err('e-sk','Ajoutez au moins deux compétences attendues.');ok=false}if(!ok){document.querySelector('.errm:not(:empty)')?.scrollIntoView({behavior:'smooth',block:'center'});return}
+  const d=new Date(),id='o'+Date.now();S.ent.unshift({id,t:draft.t,ct:draft.ct,city:draft.city||'—',st:'Active',date:String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(),dip:draft.dip,sk:draft.sk});S.entSel=id;draft=null;save();toast('Offre publiée','PASS-IA a classé les candidats compatibles','spark');go('recruteur')}
+});
+render();
+}
+</script>
+<script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js")});</script>
+</body>
+</html>
